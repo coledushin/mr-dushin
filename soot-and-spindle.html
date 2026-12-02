@@ -201,11 +201,11 @@
      older browsers get a hand-tuned float */
   .story::first-letter {
     float: left; font: 400 5.3em/.74 var(--slab); color: var(--red);
-    margin: .27em .1em 0 0;
+    margin: .27em 12px 0 0;
   }
   @supports ((initial-letter: 3) or (-webkit-initial-letter: 3)) {
     .story::first-letter {
-      float: none; font: 400 1em var(--slab); margin: 0 .12em 0 0;
+      float: none; font: 400 1em var(--slab); margin: 0 12px 0 0;
       -webkit-initial-letter: 3; initial-letter: 3;
     }
   }
@@ -364,6 +364,9 @@
     .choice { grid-template-columns: 40px 1fr; gap: 10px; padding: 14px 14px 14px 10px; }
     .num { font-size: 32px; }
     .notice.death { border-width: 9px; }
+    /* keep the random button on one line on phones */
+    .random { white-space: nowrap; font-size: clamp(10.5px, 3.3vw, 12.5px); letter-spacing: .05em; padding: 12px 14px 10px; gap: 9px; max-width: 100%; }
+    .random .die { width: 20px; height: 20px; border-width: 2px; --p: radial-gradient(circle, currentColor 0 1.6px, transparent 2px); background-size: 6px 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
