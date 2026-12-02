@@ -323,6 +323,23 @@
   .btn:hover, .btn:focus-visible { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
   .btn.dark:hover, .btn.dark:focus-visible { box-shadow: 8px 8px 0 var(--red); }
   .btn:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn:disabled, .btn:disabled:hover { opacity: .45; filter: grayscale(1); cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--ink); }
+  .running .l[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .reflect {
+    margin: 30px 0 0; padding: 16px 18px 14px; text-align: left;
+    background: var(--paper); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--red);
+  }
+  .reflect h2 { margin: 0 0 8px; color: var(--red); }
+  .reflect h2::before, .reflect h2::after { display: none; }
+  .reflect .question { margin: 0 0 12px; font-weight: 700; line-height: 1.55; }
+  .reflect textarea {
+    display: block; width: 100%; min-height: 150px; resize: vertical; padding: 10px 12px;
+    font: 17px/1.6 var(--body); color: var(--ink); background: var(--paper-lt);
+    border: 1.5px solid var(--ink); border-radius: 0;
+  }
+  .reflect textarea:focus { outline: 3px solid var(--red); outline-offset: 2px; }
+  .reflect .count { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+  .reflect .count.ready { color: #2f5d34; font-weight: 700; }
 
   /* death: mourning notice */
   .notice.death { border: 12px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: 5px; }
@@ -429,7 +446,7 @@ const PEOPLE = [
         body: "Farmers hire fewer laborers each season. Some neighbors have left for the towns, and those who stay accept lower wages. You owe more at the village shop each month.",
         choices: [
           { label: "Take whatever day work you can find", description: "Work for any farmer who will hire you, one day at a time.",
-            end: { type: "poverty", summary: "You worked when you could, but there was never enough work.", how: "Wages stayed low and the debt kept growing. The family often went without food and fuel." } },
+            end: { type: "poverty", reflect: "You stayed in the village and ended in poverty. Was that mostly because of your choices, or because of things you could not control? Use at least one locked choice from your path as evidence.", summary: "You worked when you could, but there was never enough work.", how: "Wages stayed low and the debt kept growing. The family often went without food and fuel." } },
           { label: "Leave and move to a mill town", description: "Give up on the village and look for work in the factories.", go: "TOWN" },
         ],
         locked: [
@@ -455,9 +472,9 @@ const PEOPLE = [
         body: "You work long hours at a machine, starting and stopping when the bell rings. The pay is low but regular, and your children work in the same mill. Many machines have no guards, and tired workers are often injured. The owner offers higher pay for work on the fastest and most dangerous machines.",
         choices: [
           { label: "Keep working your regular hours", description: "Stay at the same machine for the same low wage.",
-            end: { type: "gettingby", summary: "You kept your job and your family fed.", how: "Wages stayed low and housing stayed crowded. Over time, new laws limited children's working hours and workers began to form unions to demand better conditions." } },
+            end: { type: "gettingby", reflect: "Your family got by, but your children worked in the mill instead of going to school. How might their lives turn out differently from yours? Explain using what you saw in the game.", summary: "You kept your job and your family fed.", how: "Wages stayed low and housing stayed crowded. Over time, new laws limited children's working hours and workers began to form unions to demand better conditions." } },
           { label: "Take the higher-paid work on the dangerous machines", description: "Earn more money by working the fastest machines.",
-            end: { type: "death", summary: "You were killed in an accident at work.", how: "The extra pay helped for a while. Then you were caught in a machine that had no safety guard, and the family lost its main wage." } },
+            end: { type: "death", reflect: "You took the dangerous work because it paid more. Why might a sensible person make that choice? What does it tell you about the options factory workers really had?", summary: "You were killed in an accident at work.", how: "The extra pay helped for a while. Then you were caught in a machine that had no safety guard, and the family lost its main wage." } },
         ],
         locked: [
           { label: "Become a supervisor", description: "Be in charge of the other workers, for better pay.", reason: "No one will recommend you." },
@@ -469,9 +486,9 @@ const PEOPLE = [
         body: "You carry and haul goods when work is available. The family lives in a cellar room, and the whole street shares one water pump. Disease spreads quickly in these conditions.",
         choices: [
           { label: "Stay in the cellar to save money on rent", description: "Keep the cheap room, even though it is damp and crowded.",
-            end: { type: "death", summary: "You died of a fever that spread through the crowded housing.", how: "Disease moved quickly through the cellars and shared water. You did not recover." } },
+            end: { type: "death", reflect: "Disease spread through the crowded cellars and the shared water pump. Who was responsible for those conditions: you, the landlords, the employers or the town? Explain your thinking.", summary: "You died of a fever that spread through the crowded housing.", how: "Disease moved quickly through the cellars and shared water. You did not recover." } },
           { label: "Share a room with another family to cut costs", description: "Move in with another family and split the rent.",
-            end: { type: "poverty", summary: "You survived, but never had enough.", how: "Work came and went, and the family was always close to hunger." } },
+            end: { type: "poverty", reflect: "Moving to town meant paying for everything. Compare your life in the village with your life in town. Were you better off or worse off, and why?", summary: "You survived, but never had enough.", how: "Work came and went, and the family was always close to hunger." } },
         ],
         locked: [
           { label: "Pay a doctor when the children are sick", description: "Get medical help when someone in the family falls ill.", reason: "You can't afford a doctor." },
@@ -516,7 +533,7 @@ const PEOPLE = [
         body: "The towns already have many poor children looking for work. Employers are unwilling to hire a runaway.",
         choices: [
           { label: "Beg and sleep outside", description: "Ask strangers for food and find shelter where you can.",
-            end: { type: "death", summary: "You died from cold and hunger.", how: "With no family, money or work, you could not survive on the streets." } },
+            end: { type: "death", reflect: "You tried to escape the mill, but you could not survive on your own. Name at least two things a child in your position was missing, and explain how each one would have helped.", summary: "You died from cold and hunger.", how: "With no family, money or work, you could not survive on the streets." } },
           { label: "Return to the mill and accept punishment", description: "Go back to the mill, where there is at least a bed and food.", go: "MILL" },
         ],
         locked: [
@@ -529,7 +546,7 @@ const PEOPLE = [
         body: "Reading lets you understand notices and keep simple records. It makes a few better jobs possible.",
         choices: [
           { label: "Ask for a job in the mill office", description: "Use your reading to do paperwork instead of machine work.",
-            end: { type: "gettingby", summary: "Learning to read got you a better job.", how: "You worked as a clerk for a small but steady wage, away from the machines." } },
+            end: { type: "gettingby", reflect: "Learning to read changed your ending. Why was reading so valuable for a mill worker, and why did so few get the chance to learn? Use your path as evidence.", summary: "Learning to read got you a better job.", how: "You worked as a clerk for a small but steady wage, away from the machines." } },
           { label: "Keep working the machines and read in your spare time", description: "Stay at the work you know and keep reading on your own.", go: "GROWN" },
         ],
         locked: [
@@ -542,11 +559,11 @@ const PEOPLE = [
         body: "You no longer have to work for the mill owner. Wages are low. Many mill workers marry so that two wages can support one household.",
         choices: [
           { label: "Marry another mill worker and keep working", description: "Share a home and put two wages together.",
-            end: { type: "gettingby", summary: "Two wages kept your household going.", how: "Money was always tight, but you were rarely hungry." } },
+            end: { type: "gettingby", reflect: "You got by because two wages supported one household. What does that tell you about how much one mill wage was worth? What might happen to your family if one of you fell sick?", summary: "Two wages kept your household going.", how: "Money was always tight, but you were rarely hungry." } },
           { label: "Take higher-paid work on the dangerous machines", description: "Earn more money by working the fastest machines.",
-            end: { type: "death", summary: "You were killed in an accident at work.", how: "The extra pay helped for a while, until you were caught in a machine." } },
+            end: { type: "death", reflect: "You spent your childhood in the mill and then died at a machine. Should factory owners have been responsible for keeping workers safe? Give reasons from your path.", summary: "You were killed in an accident at work.", how: "The extra pay helped for a while, until you were caught in a machine." } },
           { label: "Keep working on your own", description: "Live on your single wage.",
-            end: { type: "poverty", summary: "One wage was not enough to live on.", how: "When you fell sick or work slowed down, you had no savings and no one to help." } },
+            end: { type: "poverty", reflect: "You did what you were told for years and still ended in poverty. Which locked choice would have made the biggest difference for you, and why?", summary: "One wage was not enough to live on.", how: "When you fell sick or work slowed down, you had no savings and no one to help." } },
         ],
         locked: [
           { label: "Become a supervisor", description: "Be in charge of the other workers, for better pay.", reason: "No one will recommend you." },
@@ -579,7 +596,7 @@ const PEOPLE = [
         body: "The air is hard to breathe, and rock often falls from the tunnel roof. Your child has been born, and your wife cannot work right now. The family needs every bit of money you earn.",
         choices: [
           { label: "Keep digging in the deepest part of the mine", description: "Stay where the pay is highest.",
-            end: { type: "death", summary: "You were killed in the mine.", how: "An explosion or roof collapse killed you underground." } },
+            end: { type: "death", reflect: "You were paid by how much coal you dug. How did that way of paying miners push them toward danger? Explain using the choices you made.", summary: "You were killed in the mine.", how: "An explosion or roof collapse killed you underground." } },
           { label: "Ask to move to a safer part of the mine for lower pay", description: "Accept less money for less danger.", go: "HOLDON" },
         ],
         locked: [
@@ -592,7 +609,7 @@ const PEOPLE = [
         body: "The owner throws the striking families out of the company houses and brings in other men to work the mine.",
         choices: [
           { label: "Stay on strike with the others", description: "Refuse to work until the owners give in.",
-            end: { type: "poverty", summary: "The strike failed and you lost your home.", how: "Your family was thrown out of its home, and no other mine would hire you." } },
+            end: { type: "poverty", reflect: "You stayed on strike and lost your home. Why did the mine owner have so much more power than the miners? Use at least one locked choice as evidence.", summary: "The strike failed and you lost your home.", how: "Your family was thrown out of its home, and no other mine would hire you." } },
           { label: "Go back to work and accept the owner's offer", description: "Return to the mine for the same pay and the same dangers.", go: "HOLDON" },
         ],
         locked: [
@@ -605,9 +622,9 @@ const PEOPLE = [
         body: "Years underground damage your lungs and back. New laws begin to keep women and young children out of the mines, and government inspectors start to check on the mines.",
         choices: [
           { label: "Keep working as long as you are able", description: "Stay in the mine for as many years as your body allows.",
-            end: { type: "gettingby", summary: "You kept your family housed and fed.", how: "You worked until your health gave out. The family managed, but had little." } },
+            end: { type: "gettingby", reflect: "You kept your family fed, but your son had to work in the mine instead of going to school. Was getting by a success? Explain what your family gained and what it lost.", summary: "You kept your family housed and fed.", how: "You worked until your health gave out. The family managed, but had little." } },
           { label: "Leave mining for factory work in town", description: "Move the family to town and look for work in a mill.",
-            end: { type: "poverty", summary: "Factory work paid less and came without a house.", how: "Your experience in the mine did not help you in the factory, and the family struggled to pay rent." } },
+            end: { type: "poverty", reflect: "Your years in the mine did not help you get a better factory job. Why do you think it was so hard for workers to change jobs during this period?", summary: "Factory work paid less and came without a house.", how: "Your experience in the mine did not help you in the factory, and the family struggled to pay rent." } },
         ],
         locked: [
           { label: "Keep your son in school instead of sending him to the mine", description: "Let him learn to read instead of working underground.", reason: "The family needs his wages." },
@@ -640,7 +657,7 @@ const PEOPLE = [
         body: "Your working days get longer and longer. Your children help prepare the thread. The price of cloth keeps falling.",
         choices: [
           { label: "Keep weaving for whatever it pays", description: "Keep doing the work you know.",
-            end: { type: "poverty", summary: "Hand weaving no longer paid enough to live on.", how: "Machine-made cloth kept prices low, and your work could not support the family." } },
+            end: { type: "poverty", reflect: "You worked longer and longer hours but earned less and less. Why couldn't hard work alone save a hand weaver? Explain using what happened to the price of cloth.", summary: "Hand weaving no longer paid enough to live on.", how: "Machine-made cloth kept prices low, and your work could not support the family." } },
           { label: "Ask the parish for help", description: "Go to the parish, the local office in charge of the poor, and ask for support.", go: "RELIEF" },
         ],
         locked: [
@@ -653,7 +670,7 @@ const PEOPLE = [
         body: "In the workhouse, families are separated, and conditions are kept harsh so that only the most desperate will come.",
         choices: [
           { label: "Enter the workhouse with your children", description: "Accept help and follow the workhouse's rules.",
-            end: { type: "poverty", image: "s13", summary: "You received help, but your family was split up.", how: "You and your children lived in separate parts of the workhouse." } },
+            end: { type: "poverty", reflect: "The workhouse was kept harsh on purpose so that only the most desperate people would ask for help. Was that a fair way to treat the poor? Give at least one reason for it and one against it.", image: "s13", summary: "You received help, but your family was split up.", how: "You and your children lived in separate parts of the workhouse." } },
           { label: "Refuse and take factory work instead", description: "Find a job in a mill rather than enter the workhouse.", go: "POWERLOOM" },
         ],
         locked: [
@@ -666,9 +683,9 @@ const PEOPLE = [
         body: "You work fixed hours in a mill. Many of the workers are women and children, and women are paid less than men.",
         choices: [
           { label: "Keep your job at the looms", description: "Work the fixed hours for the weekly wage.",
-            end: { type: "gettingby", summary: "You kept a steady wage.", how: "The hours were long and the pay was low, but you were paid every week." } },
+            end: { type: "gettingby", reflect: "You ended up working at the kind of machine that took away your old work. How did factories change what work meant for a woman like you? Compare weaving at home with working in the mill.", summary: "You kept a steady wage.", how: "The hours were long and the pay was low, but you were paid every week." } },
           { label: "Keep working while sick so you don't lose your job", description: "Go to the mill even when you are ill.",
-            end: { type: "death", summary: "You died from illness made worse by overwork.", how: "You could not afford to stop working, and your health did not recover." } },
+            end: { type: "death", reflect: "You kept working while sick because you could not afford to stop. What kinds of help would have changed your ending, and were any of them open to you?", summary: "You died from illness made worse by overwork.", how: "You could not afford to stop working, and your health did not recover." } },
         ],
         locked: [
           { label: "Become a supervisor", description: "Be in charge of the other workers, for better pay.", reason: "Those jobs go to men." },
@@ -701,9 +718,9 @@ const PEOPLE = [
         body: "Your wife's family is pleased to be connected to yours. Her father still controls the family money.",
         choices: [
           { label: "Join your father-in-law's business", description: "Learn the business and work alongside her family.",
-            end: { type: "wealth", summary: "Your family became wealthy again through industry.", how: "The business grew, and you shared in its profits." } },
+            end: { type: "wealth", reflect: "Your family became wealthy again by marrying into a manufacturing family. What did each family get from the marriage? What does this show about how Britain's upper class was changing?", summary: "Your family became wealthy again through industry.", how: "The business grew, and you shared in its profits." } },
           { label: "Spend a lot so you look as rich as other gentlemen", description: "Live in the style your family is used to.",
-            end: { type: "poverty", image: "s16", summary: "You ran out of money.", how: "You spent more than you had and fell into debt, keeping your name but losing your income." } },
+            end: { type: "poverty", reflect: "You spent money to keep up appearances and fell into debt. Why did a respected name matter so much to a gentleman? Was protecting it worth the cost?", image: "s16", summary: "You ran out of money.", how: "You spent more than you had and fell into debt, keeping your name but losing your income." } },
         ],
         locked: [
           { label: "Run the business yourself", description: "Take charge of the firm and its mills.", reason: "Your father-in-law only trusts his own sons with it." },
@@ -715,9 +732,9 @@ const PEOPLE = [
         body: "Share prices are rising quickly, and some investors are making large profits.",
         choices: [
           { label: "Sell your shares while prices are high", description: "Take your profit now.",
-            end: { type: "wealth", summary: "Your investment restored the family's money.", how: "You sold before prices fell and kept the profit." } },
+            end: { type: "wealth", reflect: "You made money by selling your shares at the right time. How much of your success came from good judgment, and how much from luck and from having savings to invest in the first place?", summary: "Your investment restored the family's money.", how: "You sold before prices fell and kept the profit." } },
           { label: "Keep your shares and wait for prices to rise further", description: "Hold on in the hope of a larger profit.",
-            end: { type: "poverty", image: "s16", summary: "You lost the family's savings.", how: "Prices collapsed, and your family kept its house and name but had little money." } },
+            end: { type: "poverty", reflect: "You lost the family's savings but kept your house and your family name. Compare your kind of poverty with the poverty of a worker like Tom or Martha. Is it the same thing?", image: "s16", summary: "You lost the family's savings.", how: "Prices collapsed, and your family kept its house and name but had little money." } },
         ],
         locked: [
           { label: "Get advice from the company's leaders", description: "Ask the people who run the company what they expect.", reason: "You are not part of their circle." },
@@ -729,11 +746,11 @@ const PEOPLE = [
         body: "The law, the church and government jobs are all thought of as proper work for a gentleman. Each one needs years of training or the right family connections. Your education gives you a start in any of them.",
         choices: [
           { label: "Train as a lawyer", description: "Work for businesses and landowners in the courts.",
-            end: { type: "wealth", summary: "Your legal work made you wealthy.", how: "Growing businesses needed lawyers, and you earned well." } },
+            end: { type: "wealth", reflect: "Growing businesses needed lawyers, so your education paid off. How did industry create new chances for educated people? Who in this game could never have had those chances, and why?", summary: "Your legal work made you wealthy.", how: "Growing businesses needed lawyers, and you earned well." } },
           { label: "Become a minister", description: "Lead the church in a country village.",
-            end: { type: "gettingby", summary: "You lived a respectable, modest life.", how: "You had a steady income and a good reputation, but were not rich." } },
+            end: { type: "gettingby", reflect: "You chose a respectable, modest life as a minister. Compare your version of getting by with a worker's version of getting by. What made them so different?", summary: "You lived a respectable, modest life.", how: "You had a steady income and a good reputation, but were not rich." } },
           { label: "Take a government job overseas", description: "Work for the government in one of Britain's colonies.",
-            end: { type: "death", summary: "You died of disease overseas.", how: "Many people sent to work in Britain's colonies died from diseases they had no resistance to." } },
+            end: { type: "death", reflect: "You died while working in one of Britain's colonies. How might Britain's growing industry have been connected to its colonies? Use what you have learned in class as well as the game.", summary: "You died of disease overseas.", how: "Many people sent to work in Britain's colonies died from diseases they had no resistance to." } },
         ],
         locked: [
           { label: "Become an army officer", description: "Pay for an officer's rank and lead soldiers.", reason: "Your family can't afford the price of an officer's rank." },
@@ -766,9 +783,9 @@ const PEOPLE = [
         body: "Once you are married, everything you own legally belongs to your husband.",
         choices: [
           { label: "Live as the wife of a landowner", description: "Take your place among the wealthy families of the countryside.",
-            end: { type: "wealth", summary: "You lived in comfort and gained social standing.", how: "Your money supported the estate, and your family was accepted by the landowning class." } },
+            end: { type: "wealth", reflect: "You traded your family's money for social acceptance. What did you gain, and what did you give up? Use the locked choice about controlling your own money in your answer.", summary: "You lived in comfort and gained social standing.", how: "Your money supported the estate, and your family was accepted by the landowning class." } },
           { label: "Leave all money decisions to your husband", description: "Let him manage everything, as most husbands expect.",
-            end: { type: "gettingby", summary: "Your husband's debts reduced your fortune.", how: "You remained comfortable, but much of your money was lost to your husband's spending." } },
+            end: { type: "gettingby", reflect: "By law, your money belonged to your husband, and his debts shrank your fortune. How did the law shape your ending more than your own choices did?", summary: "Your husband's debts reduced your fortune.", how: "You remained comfortable, but much of your money was lost to your husband's spending." } },
         ],
         locked: [
           { label: "Keep control of your own money", description: "Manage your fortune yourself after you marry.", reason: "By law, it belongs to your husband." },
@@ -780,9 +797,9 @@ const PEOPLE = [
         body: "Business goes through periods of growth and decline. Your advice is used, but only in private.",
         choices: [
           { label: "Advise growing the business carefully", description: "Suggest growing slowly and saving money for hard times.",
-            end: { type: "wealth", summary: "The business grew under your brother's name.", how: "Your advice helped the mills succeed, though you received no public credit." } },
+            end: { type: "wealth", reflect: "Your advice helped the mills succeed, but your brother got the credit. Why were women like you kept out of public roles in business? Use at least one locked choice as evidence.", summary: "The business grew under your brother's name.", how: "Your advice helped the mills succeed, though you received no public credit." } },
           { label: "Support your brother's risky new plan", description: "Back his plan to borrow heavily and expand quickly.",
-            end: { type: "poverty", summary: "The business failed.", how: "When business slowed down, the company could not pay its debts. The family lost the mills and the house." } },
+            end: { type: "poverty", reflect: "The business failed when trade slowed down, so wealthy families could lose everything too. How was your fall different from the poverty of the workers in your family's mills?", summary: "The business failed.", how: "When business slowed down, the company could not pay its debts. The family lost the mills and the house." } },
         ],
         locked: [
           { label: "Become a partner in the business", description: "Have your name on the firm and a share of its profits.", reason: "Only sons are made partners." },
@@ -794,9 +811,9 @@ const PEOPLE = [
         body: "You visit workers' homes and find crowded rooms, sick children and dirty water. Your family thinks this is not proper for a wealthy young woman.",
         choices: [
           { label: "Pay for schools and better housing with your father's support", description: "Persuade your father to pay for improvements for the workers.",
-            end: { type: "wealth", summary: "You stayed wealthy and used some of it to help workers.", how: "Some workers' children went to school and some families moved into better housing." } },
+            end: { type: "wealth", reflect: "You used your family's wealth to help some workers. Could charity like yours solve the problems you saw in their homes? What else would have been needed?", summary: "You stayed wealthy and used some of it to help workers.", how: "Some workers' children went to school and some families moved into better housing." } },
           { label: "Nurse sick workers yourself when disease spreads", description: "Care for the sick in their homes when disease breaks out.",
-            end: { type: "death", summary: "You died of the disease you were treating.", how: "You caught the illness while caring for the sick." } },
+            end: { type: "death", reflect: "You died caring for sick workers. Why did disease spread so easily in workers' neighborhoods, and who had the power to change those conditions?", summary: "You died of the disease you were treating.", how: "You caught the illness while caring for the sick." } },
         ],
         locked: [
           { label: "Run for Parliament to change the law", description: "Try to win a seat in Parliament, where the laws on factories are made.", reason: "Women cannot vote or run for Parliament." },
@@ -814,12 +831,16 @@ const ENDINGS = {
 };
 const ORDER = ["death", "poverty", "gettingby", "wealth"];
 
+/* reflection at the end of each life: students answer before they can go on */
+const MIN_WORDS = 15;
+const GENERIC_REFLECT = "Was your ending mostly the result of your own choices, or of things you could not control? Use at least one locked choice from your path as evidence.";
+
 /* =====================================================================
    RENDERING
    ===================================================================== */
 const app = document.getElementById("app");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-let game = null; // { person, node, path: [{ headline, choice }] }
+let game = null; // { person, node, path: [{ headline, choice }], end, answer }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const byId = id => PEOPLE.find(p => p.id === id);
@@ -992,13 +1013,43 @@ function renderEnding() {
       <h2>Your path</h2>
       <ol class="yourpath">${steps}</ol>
       ${e.image && ART[e.image] ? plate(e.image, { sizes: "(max-width: 700px) 90vw, 620px" }) : ""}
+      <section class="reflect" aria-labelledby="reflect-h">
+        <h2 id="reflect-h">Before you go on</h2>
+        <p class="question" id="reflect-q">${esc(e.reflect || GENERIC_REFLECT)}</p>
+        <label class="sr" for="answer">Your answer</label>
+        <textarea id="answer" rows="6" aria-describedby="reflect-q word-count" spellcheck="true">${esc(game.answer || "")}</textarea>
+        <p class="count" id="word-count" aria-live="polite"></p>
+      </section>
       <div class="buttons">
-        <button class="btn dark" type="button" id="again">Play again with this character</button>
-        <a class="btn" href="#">Choose another life</a>
+        <button class="btn dark" type="button" id="again" disabled>Play again with this character</button>
+        <button class="btn" type="button" id="another" disabled>Choose another life</button>
       </div>
     </article>
     `, { narrow: true, worn: e.type === "poverty", focus: ".endname" });
-  app.querySelector("#again").onclick = () => startGame(p.id);
+
+  // the way out stays shut until the answer is long enough
+  const box = app.querySelector("#answer"), count = app.querySelector("#word-count");
+  const home = app.querySelector(".running .l");
+  const exits = [app.querySelector("#again"), app.querySelector("#another")];
+  const update = () => {
+    game.answer = box.value;
+    const n = countWords(box.value), ready = n >= MIN_WORDS;
+    exits.forEach(b => b.disabled = !ready);
+    home.setAttribute("aria-disabled", String(!ready));
+    count.classList.toggle("ready", ready);
+    count.textContent = ready
+      ? `${n} words. You can go on now.`
+      : `${n} of ${MIN_WORDS} words. Write at least ${MIN_WORDS} words to go on.`;
+  };
+  home.addEventListener("click", ev => { if (home.getAttribute("aria-disabled") === "true") { ev.preventDefault(); box.focus(); } });
+  box.addEventListener("input", update);
+  update();
+  exits[0].onclick = () => startGame(p.id);
+  exits[1].onclick = () => { game = null; location.hash = "#"; };
+}
+
+function countWords(text) {
+  return (text.match(/[A-Za-z0-9À-ɏ']+/g) || []).filter(w => /[A-Za-z0-9]/.test(w)).length;
 }
 
 
