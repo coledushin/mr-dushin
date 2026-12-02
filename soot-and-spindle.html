@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soot &amp; Spindle</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B1713'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='22' font-weight='700' text-anchor='middle' fill='%23E8DCC0'%3E%26amp;%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<style>
+  :root {
+    --paper: #E8DCC0;
+    --paper-lt: #F4ECD6;
+    --paper-dk: #D6C7A4;
+    --ink: #1B1713;
+    --ink-2: #4A4136;
+    --red: #9E2A1B;
+    --gold: #7A5A12;
+    --table: #3b3026;
+    --slab: "Alfa Slab One", "Rockwell Extra Bold", "Rockwell", Georgia, serif;
+    --head: "Libre Baskerville", Baskerville, Georgia, serif;
+    --body: "Libre Baskerville", Baskerville, Georgia, "Times New Roman", serif;
+    --orn: "Libre Baskerville", "Apple Symbols", "Segoe UI Symbol", Georgia, serif;
+    --tone: sepia(.25) contrast(1.05) saturate(.85);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font: 17px/1.7 var(--body);
+    /* the table the printed sheet lies on */
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,235,200,.10), transparent 60%),
+      repeating-linear-gradient(92deg, rgba(0,0,0,.05) 0 2px, transparent 2px 9px),
+      var(--table);
+    padding: 28px 16px 40px;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  #app:focus, #app:focus-visible { outline: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- the printed sheet ---------- */
+  .sheet {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 34px clamp(16px, 4vw, 52px) 26px;
+    background:
+      radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(110,80,30,.16) 85%, rgba(80,55,20,.30) 100%),
+      radial-gradient(rgba(27,23,19,.07) .8px, transparent 1.3px) 0 0 / 5px 5px,
+      radial-gradient(rgba(27,23,19,.05) .8px, transparent 1.3px) 2px 3px / 7px 7px,
+      var(--paper);
+    box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 2px 4px rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.45);
+  }
+  .sheet.narrow { max-width: 920px; }
+  .sheet.worn {
+    background:
+      radial-gradient(ellipse 110% 85% at 50% 45%, transparent 40%, rgba(100,70,25,.24) 78%, rgba(70,45,15,.45) 100%),
+      radial-gradient(rgba(27,23,19,.09) .8px, transparent 1.4px) 0 0 / 5px 5px,
+      radial-gradient(rgba(27,23,19,.06) .8px, transparent 1.4px) 2px 3px / 7px 7px,
+      #e2d4b3;
+  }
+  .page-in { animation: pagein .2s ease-out; }
+  @keyframes pagein { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+  /* corner brackets on major panels */
+  .brackets { position: relative; }
+  .brackets::before {
+    content: ""; position: absolute; inset: -7px; pointer-events: none;
+    --c: var(--ink); --l: 22px; --t: 2px;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l),
+      linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t),
+      linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l);
+    background-repeat: no-repeat;
+  }
+
+  /* rules and dividers */
+  .double { border: 0; height: 7px; margin: 0; border-top: 4px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+  .double.flip { border-top-width: 1.5px; border-bottom-width: 4px; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--ink); }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 0; border-top: 1px solid currentColor; }
+  .divider span { font-family: var(--orn); font-size: 15px; line-height: 1; }
+  .orn { font-family: var(--orn); font-variant-emoji: text; }
+
+  /* ---------- masthead (title screen) ---------- */
+  .masthead { text-align: center; }
+  .masthead .kicker {
+    font: 700 12px/1 var(--head); letter-spacing: .3em; text-transform: uppercase;
+    padding: 10px 0 9px; margin: 0;
+  }
+  .masthead h1 {
+    font: 400 clamp(30px, 7.2vw, 88px)/.95 var(--slab); white-space: nowrap;
+    letter-spacing: .01em; text-transform: uppercase; margin: 14px 0 4px;
+    text-shadow: 0 0 .3px var(--ink), 0 0 .3px var(--ink);
+  }
+  .masthead h1 .amp { font-family: var(--slab); font-style: normal; font-weight: 400; color: var(--red); font-size: 1em; line-height: 0; vertical-align: baseline; padding: 0 .06em 0 .02em; }
+  .masthead .sub {
+    font: italic 400 clamp(18px, 2.6vw, 26px)/1.3 var(--body); margin: 2px 0 12px;
+  }
+  .masthead .smallcaps {
+    font: 400 12.5px/1 var(--body); letter-spacing: .22em; text-transform: uppercase;
+    margin: 0; padding: 9px 0;
+  }
+
+  /* ---------- plates (artwork) ---------- */
+  .plate { margin: 0; }
+  .plate .frame { border: 3px solid var(--ink); padding: 6px; background: var(--paper-lt); }
+  .plate .inner { border: 1px solid var(--ink); overflow: hidden; background: var(--paper-dk); }
+  .plate img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--tone); }
+
+  /* ---------- title screen ---------- */
+  .banner { margin: 22px 0 6px; }
+  .banner .inner { aspect-ratio: 21 / 8; }
+  .choose h2 {
+    font: 400 clamp(28px, 4vw, 42px)/1.05 var(--slab); text-transform: uppercase; letter-spacing: .04em;
+    text-align: center; margin: 26px 0 0; text-shadow: 0 0 .3px var(--ink);
+  }
+  .instructions { text-align: center; font-style: italic; font-size: 16px; margin: 0 auto 22px; max-width: 40em; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; list-style: none; padding: 0; margin: 0; }
+  @media (max-width: 899px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 579px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    display: flex; flex-direction: column; height: 100%;
+    text-decoration: none; color: var(--ink);
+    background: var(--paper-lt); border: 3px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .card:hover, .card:focus-visible { transform: translate(-3px, -4px); box-shadow: 10px 12px 0 var(--ink), 0 18px 28px rgba(40,25,5,.25); }
+  .card .portrait-frame { margin: 12px 12px 0; border: 4px double var(--ink); padding: 5px; }
+  .card .portrait-frame .inner { border: 1px solid var(--ink); aspect-ratio: 1 / 1; overflow: hidden; }
+  .card img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--tone); }
+  .card .who { padding: 12px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+  .card .name { font: 400 22px/1.15 var(--slab); margin: 0 0 8px; }
+  .band {
+    display: block; background: var(--ink); color: var(--paper-lt);
+    font: 700 12.5px/1 var(--head); letter-spacing: .16em; text-transform: uppercase;
+    padding: 8px 10px 7px; margin: 0 -16px 10px; text-align: center;
+  }
+  .card .age { font: italic 400 15px/1.2 var(--body); margin: 0 0 6px; }
+  .card .line { margin: 0; font-size: 15.5px; line-height: 1.5; }
+  .ticket-row { text-align: center; margin: 32px 0 6px; }
+  .ticket {
+    position: relative; cursor: pointer;
+    font: 700 15px/1 var(--head); letter-spacing: .14em; text-transform: uppercase; color: var(--red);
+    background:
+      radial-gradient(circle at 0 50%, var(--paper) 9px, transparent 9.5px),
+      radial-gradient(circle at 100% 50%, var(--paper) 9px, transparent 9.5px),
+      var(--paper-lt);
+    border: 3px solid var(--red); padding: 0; min-height: 58px;
+    transform: rotate(-1.2deg);
+    transition: transform .12s ease;
+  }
+  .ticket span { display: block; margin: 5px; padding: 13px 30px 11px; border: 1.5px dashed var(--red); }
+  .ticket:hover, .ticket:focus-visible { transform: rotate(0deg) scale(1.03); }
+  .ticket:active { transform: rotate(0deg) scale(.98); }
+
+  /* ---------- running header ---------- */
+  .running {
+    display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 12px;
+    padding-bottom: 7px; border-bottom: 1px solid var(--ink); margin-bottom: 18px;
+    font: 700 12px/1.2 var(--head); letter-spacing: .14em; text-transform: uppercase;
+  }
+  .running a { text-decoration: none; }
+  .running a:hover { color: var(--red); }
+  .running .r { text-align: right; }
+  .running .r em { font: italic 400 13px/1.2 var(--body); letter-spacing: 0; text-transform: none; }
+
+  /* ---------- "you are" strip ---------- */
+  .you {
+    display: flex; align-items: center; gap: 18px;
+    background: var(--paper-lt); border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px;
+    padding: 12px 18px; margin: 10px 4px 28px;
+  }
+  .oval {
+    flex: none; width: 78px; height: 96px; border-radius: 50%;
+    border: 2px solid var(--ink); padding: 3px; background: var(--paper-lt);
+    box-shadow: 0 0 0 3px var(--paper-lt), 0 0 0 4.5px var(--ink);
+  }
+  .oval img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; filter: var(--tone); }
+  .you .label { font: 700 11.5px/1 var(--head); letter-spacing: .2em; text-transform: uppercase; color: var(--red); margin: 0 0 3px; }
+  .you .nm { font: 400 19px/1.2 var(--slab); margin: 0; }
+  .you .nm small { font: italic 400 15px var(--body); }
+  .you .sit { margin: 3px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+
+  /* ---------- scene ---------- */
+  .scene { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; align-items: start; }
+  .scene.text-only { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin: 0 auto; }
+  @media (max-width: 899px) { .scene { grid-template-columns: minmax(0, 1fr); gap: 22px; } }
+  .headline {
+    font: 400 clamp(27px, 3.4vw, 40px)/1.1 var(--slab); text-transform: uppercase; letter-spacing: .01em;
+    margin: 0; text-shadow: 0 0 .3px var(--ink), 0 0 .3px var(--ink); outline: none;
+  }
+  .subhead { font: italic 400 19px/1.45 var(--body); color: var(--red); margin: 10px 0 0; }
+  .story { margin: 0; }
+  .story::first-letter {
+    float: left; font: 400 5.3em/.74 var(--slab); color: var(--red);
+    margin: .09em .1em 0 0; padding-top: .02em;
+  }
+  .what {
+    background: var(--ink); color: var(--paper-lt); text-align: center;
+    font: 400 clamp(20px, 2.6vw, 27px)/1 var(--slab); letter-spacing: .1em; text-transform: uppercase;
+    padding: 13px 10px 12px; margin: 34px calc(-1 * clamp(16px, 4vw, 52px)) 24px;
+    box-shadow: 0 3px 0 var(--paper), 0 4.5px 0 var(--ink);
+  }
+
+  /* ---------- choice cards ---------- */
+  .choices { list-style: none; margin: 0; padding: 0 10px 0 0; display: grid; gap: 22px; }
+  .choice {
+    display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; width: 100%;
+    text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+    background: var(--paper-lt); border: 3px solid var(--ink); padding: 16px 20px 16px 14px; min-height: 64px;
+    box-shadow: 8px 8px 0 var(--ink);
+    transition: transform .1s ease, box-shadow .1s ease;
+  }
+  .choice:hover, .choice:focus-visible { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--ink); }
+  .choice:active { transform: translate(6px, 6px); box-shadow: 2px 2px 0 var(--ink); transition-duration: .04s; }
+  .num { font: 400 38px/1 var(--slab); color: var(--red); text-align: center; padding-top: 4px; }
+  .ctitle { display: block; font: 700 18.5px/1.3 var(--body); margin: 2px 0 4px; }
+  .cdesc { display: block; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  .locked { position: relative; }
+  /* a solid card printed in faded ink, so nothing shows through it */
+  .locked .choice {
+    cursor: not-allowed; background: #e9e1cc; border-color: #9a9080;
+    box-shadow: 8px 8px 0 #c3b799;
+  }
+  .locked .choice:hover, .locked .choice:active { transform: none; box-shadow: 8px 8px 0 #c3b799; }
+  .locked .num { color: #a89d8a; }
+  .locked .ctitle { color: #7a7164; }
+  .locked .cdesc { color: #857c6f; }
+  .reason {
+    display: block; margin: 10px 0 0; padding-top: 9px; border-top: 1px dashed #b3a88f; color: var(--ink-2);
+    font: 700 12px/1.5 var(--body); letter-spacing: .07em; text-transform: uppercase;
+  }
+  /* padlock drawn in CSS over the choice number: a shackle (::before) and a body with a keyhole */
+  .locked .num { position: relative; min-height: 42px; }
+  .lock {
+    position: absolute; left: 50%; top: 52%; width: 30px; height: 23px; margin: -6px 0 0 -15px;
+    background: var(--red); border-radius: 3px;
+    box-shadow: 0 0 0 3px #e9e1cc;
+    transform: rotate(-12deg);
+    animation: stamp .15s ease-out both;
+  }
+  .lock::before {
+    content: ""; position: absolute; left: 5px; bottom: 100%; width: 20px; height: 15px; margin-bottom: -3px;
+    border: 4px solid var(--red); border-bottom: 0; border-radius: 11px 11px 0 0; box-sizing: border-box;
+  }
+  .lock::after {
+    content: ""; position: absolute; left: 50%; top: 6px; width: 5px; height: 10px; margin-left: -2.5px;
+    background: #e9e1cc; border-radius: 3px 3px 1px 1px;
+  }
+  @keyframes stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.3); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
+
+  /* ---------- path ribbon ---------- */
+  .ribbon {
+    margin: 40px 0 4px; padding: 12px 16px 13px; text-align: center;
+    border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+    background: linear-gradient(var(--paper-lt), var(--paper-lt)) padding-box;
+    position: relative;
+  }
+  .ribbon::before, .ribbon::after { content: ""; position: absolute; left: 0; right: 0; height: 0; border-top: .75px solid var(--ink); }
+  .ribbon::before { top: 3px; } .ribbon::after { bottom: 3px; }
+  .ribbon h2 { font: 700 11.5px/1 var(--head); letter-spacing: .22em; text-transform: uppercase; color: var(--red); margin: 0 0 7px; }
+  .ribbon ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 0; }
+  .ribbon li { font: italic 400 15px/1.45 var(--body); }
+  .ribbon li + li::before { content: "◆"; font: normal 11px var(--orn); color: var(--red); padding: 0 12px; vertical-align: 2px; }
+  .ribbon .none { font-style: italic; margin: 0; font-size: 16px; color: var(--ink-2); }
+
+  /* ---------- ending notice ---------- */
+  .notice { position: relative; max-width: 780px; margin: 8px auto 0; padding: 34px clamp(18px, 4vw, 48px) 32px; text-align: center; background: var(--paper-lt); }
+  .notice .eyebrow { font: 700 13px/1 var(--head); letter-spacing: .3em; text-transform: uppercase; margin: 0 0 18px; }
+  .notice .portrait { width: 150px; height: 186px; margin: 0 auto 16px; border-radius: 50%; padding: 4px; }
+  .notice .portrait img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; filter: var(--tone); }
+  .notice .nm { font: 400 26px/1.15 var(--slab); margin: 0; }
+  .notice .role { font: italic 400 16px/1.4 var(--body); margin: 2px 0 10px; color: var(--ink-2); }
+  .notice .endname {
+    font: 400 clamp(44px, 9.5vw, 92px)/1 var(--slab); text-transform: uppercase; letter-spacing: .02em;
+    margin: 8px 0 10px; text-shadow: 0 0 .3px var(--ink), 0 0 .3px var(--ink); outline: none;
+  }
+  .notice .summary { font: italic 400 clamp(18px, 2.2vw, 22px)/1.45 var(--body); margin: 0 auto 20px; max-width: 30em; }
+  .notice h2 {
+    font: 700 13.5px/1 var(--head); letter-spacing: .18em; text-transform: uppercase; margin: 28px 0 10px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .notice h2::before, .notice h2::after { content: ""; flex: 1; border-top: 1px solid currentColor; }
+  .notice p.body { text-align: left; margin: 0; }
+  .fourways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; list-style: none; padding: 0; margin: 4px 0 0; }
+  @media (max-width: 579px) { .fourways { grid-template-columns: repeat(2, 1fr); } }
+  .fourways li {
+    border: 1.5px solid var(--ink); padding: 9px 4px 8px; color: var(--ink-2);
+    font: 700 12.5px/1.15 var(--head); letter-spacing: .08em; text-transform: uppercase;
+  }
+  .fourways li small { display: block; font: italic 12.5px/1.2 var(--body); letter-spacing: 0; text-transform: none; margin-top: 4px; }
+  .fourways li.out { opacity: .6; border-style: dashed; }
+  .fourways li.this { background: var(--ink); color: var(--paper-lt); border-color: var(--ink); box-shadow: 3px 3px 0 var(--red); }
+  .yourpath { text-align: left; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .yourpath li { position: relative; padding: 9px 0 9px 44px; border-bottom: 1px dotted var(--ink-2); counter-increment: step; }
+  .yourpath li::before { content: counter(step); position: absolute; left: 4px; top: 6px; font: 400 22px/1 var(--slab); color: var(--red); }
+  .yourpath b { font: 700 16.5px/1.35 var(--body); display: block; }
+  .yourpath span { font-size: 15.5px; }
+  .notice .plate { margin: 24px auto 0; max-width: 620px; text-align: left; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 30px 0 4px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 22px 10px;
+    font: 700 13.5px/1.2 var(--head); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+    color: var(--ink); background: var(--paper-lt); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); cursor: pointer;
+    transition: transform .1s ease, box-shadow .1s ease;
+  }
+  .btn.dark { background: var(--ink); color: var(--paper-lt); box-shadow: 6px 6px 0 var(--red); }
+  .btn:hover, .btn:focus-visible { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+  .btn.dark:hover, .btn.dark:focus-visible { box-shadow: 8px 8px 0 var(--red); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
+
+  /* death: mourning notice */
+  .notice.death { border: 12px solid var(--ink); outline: 1.5px solid var(--ink); outline-offset: 5px; }
+  .notice.death::before, .notice.death::after {
+    content: ""; position: absolute; inset: -20px; pointer-events: none;
+    background:
+      linear-gradient(var(--ink), var(--ink)) top left / 30px 30px,
+      linear-gradient(var(--ink), var(--ink)) top right / 30px 30px,
+      linear-gradient(var(--ink), var(--ink)) bottom left / 30px 30px,
+      linear-gradient(var(--ink), var(--ink)) bottom right / 30px 30px;
+    background-repeat: no-repeat;
+  }
+  .notice.death::after { inset: 10px; border: 1px solid var(--ink); background: none; }
+  .notice.death .portrait { background: var(--ink); padding: 7px; box-shadow: 0 0 0 3px var(--paper-lt), 0 0 0 5px var(--ink); }
+  .notice.death .portrait img { filter: grayscale(1) contrast(1.05); }
+  /* poverty: parish notice */
+  .notice.poverty { background: transparent; border: 1.5px solid var(--ink); box-shadow: inset 0 0 0 5px transparent, inset 0 0 0 6px var(--ink); }
+  .notice.poverty .portrait { border-radius: 0; width: 140px; height: 172px; border: 1.5px solid var(--ink); padding: 5px; }
+  .notice.poverty .portrait img { border-radius: 0; }
+  /* getting by: plain printed notice */
+  .notice.gettingby { border: 5px double var(--ink); }
+  .notice.gettingby .portrait { border: 2px solid var(--ink); box-shadow: 0 0 0 3px var(--paper-lt), 0 0 0 4.5px var(--ink); }
+  /* wealth: formal announcement */
+  .notice.wealth { border: 7px double var(--gold); outline: 1.5px solid var(--gold); outline-offset: 5px; }
+  .notice.wealth .eyebrow, .notice.wealth .endname { color: var(--gold); }
+  .notice.wealth h2 { color: var(--gold); }
+  .notice.wealth .portrait {
+    padding: 8px;
+    background: conic-gradient(from 30deg, #8a6a1c, #d9b866, #7A5A12, #c9a24a, #6b4d0e, #e2c47a, #8a6a1c);
+    box-shadow: 0 0 0 2px var(--gold), 0 4px 10px rgba(60,40,0,.35);
+  }
+  .notice.wealth .fourways li.this { background: var(--gold); border-color: var(--gold); box-shadow: 3px 3px 0 var(--ink); }
+
+  @media (max-width: 579px) {
+    body { padding: 0; font-size: 18px; }
+    .sheet { padding-top: 22px; box-shadow: none; }
+    .you { gap: 14px; padding: 12px; }
+    .oval { width: 64px; height: 80px; }
+    .choice { grid-template-columns: 40px 1fr; gap: 10px; padding: 14px 14px 14px 10px; }
+    .num { font-size: 32px; }
+    .ticket span { padding: 13px 18px 11px; }
+    .notice.death { border-width: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .card:hover, .card:focus-visible, .choice:hover, .choice:focus-visible, .choice:active, .btn:hover, .btn:active, .ticket:hover, .ticket:active { transform: none; }
+    .ticket { transform: rotate(-1.2deg); }
+  }
+</style>
+
+<body>
+<main id="app" class="sheet" tabindex="-1"></main>
+
+<script>
+/* =====================================================================
+   PICTURES. Every artwork is a public domain painting, print or book
+   illustration from Wikimedia Commons. Files live in soot-and-spindle/,
+   each exported in a few widths (listed in w). pos = object-position.
+   ===================================================================== */
+const IMG_DIR = "soot-and-spindle/";
+const ART = {"t1": {"title": "An Iron Forge","artist": "Joseph Wright of Derby","date": "1772","collection": "Tate, London","commons": "https://commons.wikimedia.org/wiki/File:Joseph_Wright_-_An_Iron_Forge_-_Google_Art_ProjectFXD.jpg","alt": "Workers at a water-powered forge hammer a glowing bar of iron while a woman and children watch from the side.","pos": "50% 50%","used": "the title page","file": "t1","w": [800,1600,2400,2801],"ratio": 2.6251},"p1": {"title": "Reapers (detail)","artist": "George Stubbs","date": "1785","collection": "Tate, London","commons": "https://commons.wikimedia.org/wiki/File:George_Stubbs_-_Reapers_-_Google_Art_Project.jpg","alt": "A young farm worker in a white shirt and black hat holds up a sheaf of wheat.","pos": "50% 18%","used": "Tom Hale's portrait","file": "p1","w": [241,481,801],"ratio": 0.8018},"p2": {"title": "Carding, drawing and roving (detail)","artist": "Thomas Allom, engraved for Edward Baines, History of the Cotton Manufacture in Great Britain","date": "1835","commons": "https://commons.wikimedia.org/wiki/File:Bomullsfabrik.jpg","alt": "A young girl in a white apron bends down to gather bobbins from the floor of a cotton mill.","pos": "40% 30%","used": "Annie Cross's portrait","file": "p2","w": [288,575,1119],"ratio": 0.9589},"p3": {"title": "The Collier (detail)","artist": "George Walker, from The Costume of Yorkshire","date": "1814","commons": "https://commons.wikimedia.org/wiki/File:The_collier.jpeg","alt": "A coal miner in a broad black hat and blue neckerchief, with a pipe in his mouth.","pos": "50% 20%","used": "Will Pearson's portrait","file": "p3","w": [240,480,959],"ratio": 0.7992},"p4": {"title": "Spinning and carding wool (detail)","artist": "George Walker, from The Costume of Yorkshire","date": "1814","collection": "British Library","commons": "https://commons.wikimedia.org/wiki/File:Spinning_and_carding_wool_-_The_costume_of_Yorkshire_(1814),_plate_XXIX,_opposite_69_-_BL.jpg","alt": "A woman in a white cap and apron spins wool at a large wooden spinning wheel.","pos": "50% 12%","used": "Martha Booth's portrait","file": "p4","w": [240,480,720],"ratio": 0.8},"p5": {"title": "Portrait of a Young Man","artist": "John Opie","date": "about 1800","commons": "https://commons.wikimedia.org/wiki/File:John_Opie_-_Portrait_of_a_young_men_(c._1800).jpg","alt": "A young man with dark curly hair, wearing a brown coat, looks out of a dark background.","pos": "50% 30%","used": "Edward Ashby's portrait","file": "p5","w": [279,558,1117],"ratio": 0.9308},"p6": {"title": "Portrait of a Young Lady","artist": "Unknown artist","date": "about 1835","collection": "National Gallery of Art, Washington","commons": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_Young_Lady_G-000529.jpg","alt": "A young woman with dark hair in ringlets wears a flowered dress with large puffed sleeves and a wide lace collar.","pos": "50% 20%","used": "Clara Whitley's portrait","file": "p6","w": [250,500,1000],"ratio": 0.8333},"s1": {"title": "Haymakers","artist": "George Stubbs","date": "1785","collection": "Tate, London","commons": "https://commons.wikimedia.org/wiki/File:George_Stubbs_002.jpg","alt": "Farm workers in a field rake hay and load it onto a tall cart pulled by horses.","pos": "50% 50%","used": "Tom: Farm work is disappearing","file": "s1","w": [800,1600,2560],"ratio": 1.5229},"s2": {"title": "Manchester from Kersal Moor","artist": "William Wyld","date": "1852","collection": "Royal Collection","commons": "https://commons.wikimedia.org/wiki/File:Wyld,_William_-_Manchester_from_Kersal_Moor,_with_rustic_figures_and_goats_-_Google_Art_Project.jpg","alt": "Country people and goats rest on a grassy hill while a city of smoking mill chimneys spreads across the valley below.","pos": "50% 50%","used": "Tom: Moving to a mill town; Annie: Working as an adult (detail)","file": "s2","w": [800,1600,3200],"ratio": 1.5602},"s3": {"title": "Carding, drawing and roving","artist": "Thomas Allom, engraved for Edward Baines, History of the Cotton Manufacture in Great Britain","date": "1835","commons": "https://commons.wikimedia.org/wiki/File:Bomullsfabrik.jpg","alt": "Women and girls tend long rows of carding and drawing machines in a large cotton mill, with belts and wheels overhead.","pos": "50% 50%","used": "Tom: Working in a factory; Annie: Sent to work at a mill (detail) and Growing up in the mill; Clara: Helping with the business; Annie's portrait","file": "s3","w": [800,1600,3200],"ratio": 1.183},"s4": {"title": "Power loom weaving","artist": "Thomas Allom, engraved for Edward Baines, History of the Cotton Manufacture in Great Britain","date": "1835","commons": "https://commons.wikimedia.org/wiki/File:Powerloom_weaving_in_1835.jpg","alt": "Rows of power looms fill a long factory room while women stand at the machines.","pos": "50% 50%","used": "Martha: The price of cloth is falling, and Working at a power loom (detail)","file": "s4","w": [800,1600,3200],"ratio": 1.5481},"s5": {"title": "Wentworth Street, Whitechapel","artist": "Gustave Doré, from London: A Pilgrimage","date": "1872","collection": "Bibliothèque nationale de France","note": "Made later than most of this story. It shows a poor street in London.","commons": "https://commons.wikimedia.org/wiki/File:Bpt6k10470488_f289.jpg","alt": "A crowded, narrow street of old houses where poor families sit and stand in doorways.","pos": "50% 50%","used": "Tom: Living in a cellar","file": "s5","w": [800,1600,3136],"ratio": 0.8016},"s6": {"title": "Dudley Street, Seven Dials","artist": "Gustave Doré, from London: A Pilgrimage","date": "1872","collection": "Bibliothèque nationale de France","note": "Made later than most of this story. It shows a poor street in London.","commons": "https://commons.wikimedia.org/wiki/File:Bpt6k10470488_f375.jpg","alt": "A packed street of poor people, children and secondhand goods outside shabby houses.","pos": "50% 50%","used": "Annie: On your own","file": "s6","w": [800,1600,3200],"ratio": 1.2181},"s10": {"title": "Percy Main Colliery","artist": "Thomas Harrison Hair, from Sketches of the Coal Mines in Northumberland and Durham","date": "1839","commons": "https://commons.wikimedia.org/wiki/File:Percy-Main_Collliery.jpg","alt": "The tall winding gear and smoking engine houses of a coal mine, with fires burning at its base.","pos": "50% 50%","used": "Will: Working the deep seams","file": "s10","w": [800,1600,2624],"ratio": 1.8286},"s11": {"title": "The Strike","artist": "Robert Koehler","date": "1886","collection": "Deutsches Historisches Museum, Berlin","note": "Painted in the United States. Strikes like this one also happened in British mines and mills.","commons": "https://commons.wikimedia.org/wiki/File:Robert_Koehler_-_Der_Streik_(1886).jpg","alt": "A crowd of angry workers gathers outside the house of a factory owner, who stands on the steps.","pos": "50% 50%","used": "Will: Going on strike","file": "s11","w": [800,1600,3200],"ratio": 1.5407},"s12": {"title": "Workhouse, St James's Parish","artist": "Thomas Rowlandson and Augustus Charles Pugin, from The Microcosm of London","date": "1809","commons": "https://commons.wikimedia.org/wiki/File:Microcosm_of_London_Plate_096_-_Workhouse,_St_James%27s_Parish.jpg","alt": "Women and children work at long tables in a large, bare workhouse room.","pos": "50% 50%","used": "Martha: Asking for help","file": "s12","w": [800,1600,2760],"ratio": 1.3385},"s13": {"title": "Eventide: A Scene in the Westminster Union","artist": "Hubert von Herkomer","date": "1878","collection": "Walker Art Gallery, Liverpool","note": "Painted later than most of this story. It shows elderly women in a London workhouse.","commons": "https://commons.wikimedia.org/wiki/File:Sir_Hubert_von_Herkomer_-_Eventide-_A_Scene_at_the_Westminster_Union_-_Google_Art_Project.jpg","alt": "Elderly women in white caps sit quietly at a long table in a plain workhouse hall.","pos": "50% 50%","used": "Martha: the workhouse ending","file": "s13","w": [800,1600,3053],"ratio": 1.8183},"s15": {"title": "Rain, Steam and Speed: The Great Western Railway","artist": "J. M. W. Turner","date": "1844","collection": "National Gallery, London","commons": "https://commons.wikimedia.org/wiki/File:Turner_-_Rain,_Steam_and_Speed_-_National_Gallery_file.jpg","alt": "A steam train rushes across a bridge toward the viewer through a haze of rain and golden light.","pos": "50% 50%","used": "Edward: A respected family with less money, and Investing in new companies (detail)","file": "s15","w": [800,1600,3200],"ratio": 1.3395},"s7": {"title": "Carding, drawing and roving (detail)","artist": "Thomas Allom, engraved for Edward Baines, History of the Cotton Manufacture in Great Britain","date": "1835","commons": "https://commons.wikimedia.org/wiki/File:Bomullsfabrik.jpg","alt": "A girl bends to gather bobbins beside the machines while a young woman carries a can of cotton.","pos": "35% 60%","used": "Tom: Working in a factory; Annie: Sent to work at a mill (detail) and Growing up in the mill; Clara: Helping with the business; Annie's portrait","file": "s7","w": [800,1600,2381],"ratio": 1.0197},"s8": {"title": "Manchester from Kersal Moor (detail)","artist": "William Wyld","date": "1852","collection": "Royal Collection","commons": "https://commons.wikimedia.org/wiki/File:Wyld,_William_-_Manchester_from_Kersal_Moor,_with_rustic_figures_and_goats_-_Google_Art_Project.jpg","alt": "Mill chimneys and smoke rise over the rooftops of a crowded industrial city.","pos": "50% 50%","used": "Tom: Moving to a mill town; Annie: Working as an adult (detail)","file": "s8","w": [800,1600,3189],"ratio": 1.8444},"s4b": {"title": "Power loom weaving (detail)","artist": "Thomas Allom, engraved for Edward Baines, History of the Cotton Manufacture in Great Britain","date": "1835","commons": "https://commons.wikimedia.org/wiki/File:Powerloom_weaving_in_1835.jpg","alt": "Women stand at rows of power looms, minding the cloth as it is woven.","pos": "50% 50%","used": "Martha: The price of cloth is falling, and Working at a power loom (detail)","file": "s4b","w": [800,1600,2090],"ratio": 1.2901},"s15d": {"title": "Rain, Steam and Speed (detail)","artist": "J. M. W. Turner","date": "1844","collection": "National Gallery, London","commons": "https://commons.wikimedia.org/wiki/File:Turner_-_Rain,_Steam_and_Speed_-_National_Gallery_file.jpg","alt": "A dark steam engine speeds over a bridge through rain and mist.","pos": "50% 50%","used": "Edward: A respected family with less money, and Investing in new companies (detail)","file": "s15d","w": [800,1600,2604],"ratio": 1.284},"p3full": {"title": "The Collier","artist": "George Walker, from The Costume of Yorkshire","date": "1814","commons": "https://commons.wikimedia.org/wiki/File:The_collier.jpeg","alt": "A coal miner walks past a pithead, where a steam engine pulls coal wagons along a track.","pos": "50% 50%","used": "Will Pearson's portrait","file": "p3full","w": [800,1600,3200],"ratio": 1.4794}};
+
+/* =====================================================================
+   STORY. One object per scene. Open choices go to another scene (go)
+   or to an ending (end). Locked choices list the reason they are shut.
+   Ending types: death, poverty, gettingby, wealth.
+   ===================================================================== */
+const PEOPLE = [
+  {
+    id: "tom", name: "Tom Hale", role: "Farm laborer", age: 32, portrait: "p1",
+    line: "The open land his village shared has been fenced off, and his wife and three children depend on him.",
+    you: "Your wife and three children depend on you. You can't read and have no savings, and the village common, the open land everyone shared, has been fenced off.",
+    changed: "The family went from living partly off the land to depending completely on wages, and now had to pay for all of its food, housing and fuel.",
+    nodes: {
+      START: {
+        headline: "Farm work is disappearing", image: "s1",
+        subhead: "Fenced land and new farm machines mean fewer jobs for laborers.",
+        body: "Your family has always lived partly off the land, grazing animals and gathering firewood on the common, the open land the whole village shared, and working for local farmers. Now the common has been fenced off, and the farmer has a machine that does work that used to employ many men. There is no winter work. People say the factories in the towns are hiring.",
+        choices: [
+          { label: "Move to a mill town", description: "Take the family to a town where the factories are hiring and wages are paid every week.", go: "TOWN" },
+          { label: "Stay in the village", description: "Keep looking for work with the local farmers, among people you know.", go: "STAY" },
+        ],
+        locked: [
+          { label: "Learn a trade", description: "Train for several years under a carpenter or a blacksmith.", reason: "You can't pay the fee to start training." },
+          { label: "Work as a clerk", description: "Keep track of money and copy letters in a business office.", reason: "You never learned to read." },
+        ],
+      },
+      STAY: {
+        headline: "Staying in the village", image: null,
+        subhead: "There is less work every year.",
+        body: "Farmers hire fewer laborers each season. Some neighbors have left for the towns, and those who stay accept lower wages. You owe more at the village shop each month.",
+        choices: [
+          { label: "Take whatever day work you can find", description: "Work for any farmer who will hire you, one day at a time.",
+            end: { type: "poverty", summary: "You worked when you could, but there was never enough work.", how: "Wages stayed low and the debt kept growing. The family often went without food and fuel." } },
+          { label: "Leave and move to a mill town", description: "Give up on the village and look for work in the factories.", go: "TOWN" },
+        ],
+        locked: [
+          { label: "Rent a few acres of your own", description: "Farm a small plot and feed the family from it.", reason: "No one will lend money to a laborer." },
+        ],
+      },
+      TOWN: {
+        headline: "Moving to a mill town", image: "s2",
+        subhead: "Wages are paid weekly, but everything has to be bought.",
+        body: "In the village you grew some of your own food and gathered firewood. In town you have to pay for rent, coal, bread and water. Housing near the mills is crowded, damp and smoky. So many families are arriving that employers can easily replace workers.",
+        choices: [
+          { label: "Look for factory work", description: "Ask at the mill gates for a job at the machines.", go: "FACTORY" },
+          { label: "Take whatever day-to-day work you can find", description: "Carry and haul goods for whoever will pay you that day.", go: "CELLAR" },
+        ],
+        locked: [
+          { label: "Send the children to school instead of work", description: "Keep the children out of the mills so they can learn to read.", reason: "The family needs their wages." },
+          { label: "Rent a room in a cleaner street", description: "Move the family away from the damp, crowded streets near the mills.", reason: "You can't pay the money the landlord wants up front." },
+        ],
+      },
+      FACTORY: {
+        headline: "Working in a factory", image: "s3",
+        subhead: "The work is steady, but the hours are long and the machines are dangerous.",
+        body: "You work long hours at a machine, starting and stopping when the bell rings. The pay is low but regular, and your children work in the same mill. Many machines have no guards, and tired workers are often injured. The owner offers higher pay for work on the fastest and most dangerous machines.",
+        choices: [
+          { label: "Keep working your regular hours", description: "Stay at the same machine for the same low wage.",
+            end: { type: "gettingby", summary: "You kept your job and your family fed.", how: "Wages stayed low and housing stayed crowded. Over time, new laws limited children's working hours and workers began to form unions to demand better conditions." } },
+          { label: "Take the higher-paid work on the dangerous machines", description: "Earn more money by working the fastest machines.",
+            end: { type: "death", summary: "You were killed in an accident at work.", how: "The extra pay helped for a while. Then you were caught in a machine that had no safety guard, and the family lost its main wage." } },
+        ],
+        locked: [
+          { label: "Become a supervisor", description: "Be in charge of the other workers, for better pay.", reason: "No one will recommend you." },
+        ],
+      },
+      CELLAR: {
+        headline: "Living in a cellar", image: "s5",
+        subhead: "Work is paid by the day, and some days there is none.",
+        body: "You carry and haul goods when work is available. The family lives in a cellar room, and the whole street shares one water pump. Disease spreads quickly in these conditions.",
+        choices: [
+          { label: "Stay in the cellar to save money on rent", description: "Keep the cheap room, even though it is damp and crowded.",
+            end: { type: "death", summary: "You died of a fever that spread through the crowded housing.", how: "Disease moved quickly through the cellars and shared water. You did not recover." } },
+          { label: "Share a room with another family to cut costs", description: "Move in with another family and split the rent.",
+            end: { type: "poverty", summary: "You survived, but never had enough.", how: "Work came and went, and the family was always close to hunger." } },
+        ],
+        locked: [
+          { label: "Pay a doctor when the children are sick", description: "Get medical help when someone in the family falls ill.", reason: "You can't afford a doctor." },
+        ],
+      },
+    },
+  },
+  {
+    id: "annie", name: "Annie Cross", role: "Orphan worker", age: 11, portrait: "p2",
+    line: "She has no family, and the local officials in charge of the poor are sending her away to work at a mill.",
+    you: "You have no family. The local officials in charge of the poor send you to work at a mill. You can't read, and you must work for the mill owner until you are grown.",
+    changed: "Poor children who once would have been cared for in their home towns were sent to work in factories, and much of their childhood was spent working.",
+    nodes: {
+      START: {
+        headline: "Sent to work at a mill", image: "s7",
+        subhead: "The parish, the local office that looks after the poor, will not pay to support you, so it sends you away to work.",
+        body: "You are sent to a mill far from anyone you know. The mill owner provides a bed and food. You work from early morning until night.",
+        choices: [
+          { label: "Do as you are told and learn the work", description: "Stay at the mill and learn to run the machines.", go: "MILL" },
+          { label: "Run away", description: "Leave the mill at night and try to make your own way.", go: "RUN" },
+        ],
+        locked: [
+          { label: "Go to school", description: "Learn to read and write instead of working.", reason: "No one will pay for it." },
+          { label: "Live with relatives", description: "Find family members who could take you in.", reason: "You have no relatives." },
+        ],
+      },
+      MILL: {
+        headline: "Growing up in the mill", image: "s3",
+        subhead: "Several years pass and you become skilled at the work.",
+        body: "You are tired most of the time. A nearby church runs a Sunday school on your one day off, where children can learn to read.",
+        choices: [
+          { label: "Go to Sunday school on your day off", description: "Spend your free day learning to read.", go: "LEARN" },
+          { label: "Rest on your day off", description: "Use your only free day to sleep and recover.", go: "GROWN" },
+        ],
+        locked: [
+          { label: "Leave for better-paid work", description: "Find a mill or workshop that pays more.", reason: "You must work for this mill owner until you are grown." },
+        ],
+      },
+      RUN: {
+        headline: "On your own", image: "s6",
+        subhead: "You have no money and no one to speak up for you.",
+        body: "The towns already have many poor children looking for work. Employers are unwilling to hire a runaway.",
+        choices: [
+          { label: "Beg and sleep outside", description: "Ask strangers for food and find shelter where you can.",
+            end: { type: "death", summary: "You died from cold and hunger.", how: "With no family, money or work, you could not survive on the streets." } },
+          { label: "Return to the mill and accept punishment", description: "Go back to the mill, where there is at least a bed and food.", go: "MILL" },
+        ],
+        locked: [
+          { label: "Ask this town for help", description: "Ask the local officials for food and a place to stay.", reason: "They only help people who were born here." },
+        ],
+      },
+      LEARN: {
+        headline: "Learning to read", image: null,
+        subhead: "Very few mill workers can read.",
+        body: "Reading lets you understand notices and keep simple records. It makes a few better jobs possible.",
+        choices: [
+          { label: "Ask for a job in the mill office", description: "Use your reading to do paperwork instead of machine work.",
+            end: { type: "gettingby", summary: "Learning to read got you a better job.", how: "You worked as a clerk for a small but steady wage, away from the machines." } },
+          { label: "Keep working the machines and read in your spare time", description: "Stay at the work you know and keep reading on your own.", go: "GROWN" },
+        ],
+        locked: [
+          { label: "Become a teacher", description: "Teach younger children to read.", reason: "No one important will recommend you." },
+        ],
+      },
+      GROWN: {
+        headline: "Working as an adult", image: "s8",
+        subhead: "You are free to leave the mill, but you have nowhere else to go.",
+        body: "You no longer have to work for the mill owner. Wages are low. Many mill workers marry so that two wages can support one household.",
+        choices: [
+          { label: "Marry another mill worker and keep working", description: "Share a home and put two wages together.",
+            end: { type: "gettingby", summary: "Two wages kept your household going.", how: "Money was always tight, but you were rarely hungry." } },
+          { label: "Take higher-paid work on the dangerous machines", description: "Earn more money by working the fastest machines.",
+            end: { type: "death", summary: "You were killed in an accident at work.", how: "The extra pay helped for a while, until you were caught in a machine." } },
+          { label: "Keep working on your own", description: "Live on your single wage.",
+            end: { type: "poverty", summary: "One wage was not enough to live on.", how: "When you fell sick or work slowed down, you had no savings and no one to help." } },
+        ],
+        locked: [
+          { label: "Become a supervisor", description: "Be in charge of the other workers, for better pay.", reason: "No one will recommend you." },
+        ],
+      },
+    },
+  },
+  {
+    id: "will", name: "Will Pearson", role: "Coal miner", age: 26, portrait: "p3",
+    line: "He has signed a contract that keeps him at the mine for a year, and his wife is expecting their first child.",
+    you: "You are newly married and your wife is expecting your first child. You can't read, you have signed a contract that keeps you at this mine for a year, and you live in a house owned by the mining company.",
+    changed: "Coal became essential to the whole economy, and the demand for more of it shaped how hard, how dangerous and how well paid his work was.",
+    nodes: {
+      START: {
+        headline: "Demand for coal is rising", image: "will",
+        subhead: "Factories, engines and railways need more coal every year.",
+        body: "The mine owners want more coal, dug from deeper underground on longer shifts. You are paid according to how much coal you dig.",
+        choices: [
+          { label: "Work harder to earn more", description: "Dig more coal on longer shifts, deeper underground.", go: "DEEP" },
+          { label: "Join other miners in demanding better pay and safety", description: "Stop work with the other men until the owners agree to change things.", go: "STRIKE" },
+        ],
+        locked: [
+          { label: "Move to a safer mine", description: "Find work at a mine with fewer accidents.", reason: "Your contract keeps you at this mine for the whole year." },
+          { label: "Take a job above ground", description: "Work on the surface, away from the dangers underground.", reason: "The manager gives those jobs to men he knows." },
+        ],
+      },
+      DEEP: {
+        headline: "Digging deeper underground", image: "s10",
+        subhead: "Coal deep underground pays more, but it is more dangerous to dig.",
+        body: "The air is hard to breathe, and rock often falls from the tunnel roof. Your child has been born, and your wife cannot work right now. The family needs every bit of money you earn.",
+        choices: [
+          { label: "Keep digging in the deepest part of the mine", description: "Stay where the pay is highest.",
+            end: { type: "death", summary: "You were killed in the mine.", how: "An explosion or roof collapse killed you underground." } },
+          { label: "Ask to move to a safer part of the mine for lower pay", description: "Accept less money for less danger.", go: "HOLDON" },
+        ],
+        locked: [
+          { label: "Buy a house of your own", description: "Stop depending on the company for a home.", reason: "Mining wages do not allow you to save." },
+        ],
+      },
+      STRIKE: {
+        headline: "Going on strike", image: "s11",
+        subhead: "The miners stop work together.",
+        body: "The owner throws the striking families out of the company houses and brings in other men to work the mine.",
+        choices: [
+          { label: "Stay on strike with the others", description: "Refuse to work until the owners give in.",
+            end: { type: "poverty", summary: "The strike failed and you lost your home.", how: "Your family was thrown out of its home, and no other mine would hire you." } },
+          { label: "Go back to work and accept the owner's offer", description: "Return to the mine for the same pay and the same dangers.", go: "HOLDON" },
+        ],
+        locked: [
+          { label: "Find work at another mine", description: "Leave this owner and dig coal somewhere else.", reason: "The owners share the names of strikers." },
+        ],
+      },
+      HOLDON: {
+        headline: "Years in the mine", image: "p3full",
+        subhead: "The work is steady, but it wears down your health.",
+        body: "Years underground damage your lungs and back. New laws begin to keep women and young children out of the mines, and government inspectors start to check on the mines.",
+        choices: [
+          { label: "Keep working as long as you are able", description: "Stay in the mine for as many years as your body allows.",
+            end: { type: "gettingby", summary: "You kept your family housed and fed.", how: "You worked until your health gave out. The family managed, but had little." } },
+          { label: "Leave mining for factory work in town", description: "Move the family to town and look for work in a mill.",
+            end: { type: "poverty", summary: "Factory work paid less and came without a house.", how: "Your experience in the mine did not help you in the factory, and the family struggled to pay rent." } },
+        ],
+        locked: [
+          { label: "Keep your son in school instead of sending him to the mine", description: "Let him learn to read instead of working underground.", reason: "The family needs his wages." },
+        ],
+      },
+    },
+  },
+  {
+    id: "martha", name: "Martha Booth", role: "Home weaver", age: 35, portrait: "p4",
+    line: "A widow with two children, she weaves cloth by hand at home for less money each month.",
+    you: "You are a widow with two children, and you weave cloth by hand at home. Factory cloth is lowering the price you get for your work.",
+    changed: "Cloth-making moved out of the home and into factories, and the skill her family had depended on no longer earned a living.",
+    nodes: {
+      START: {
+        headline: "The price of cloth is falling", image: "s4",
+        subhead: "Factory machines make cloth faster and more cheaply than you can by hand.",
+        body: "Factories with power looms, weaving machines driven by steam engines, produce large amounts of cheap cloth. Each month, the merchant who buys your cloth pays you less for it.",
+        choices: [
+          { label: "Work longer hours to make up the difference", description: "Weave more cloth each week to earn the same money.", go: "LONGER" },
+          { label: "Stop weaving at home and take factory work", description: "Find a job in a mill that pays a weekly wage.", go: "POWERLOOM" },
+        ],
+        locked: [
+          { label: "Buy a power loom", description: "Compete with the factories using a machine of your own.", reason: "No one will lend money to a weaver's widow." },
+          { label: "Send your son to train in a better-paid trade", description: "Give him a skill that machines have not replaced.", reason: "You can't pay the fee." },
+        ],
+      },
+      LONGER: {
+        headline: "Working longer hours", image: "longer",
+        subhead: "You work more but earn less.",
+        body: "Your working days get longer and longer. Your children help prepare the thread. The price of cloth keeps falling.",
+        choices: [
+          { label: "Keep weaving for whatever it pays", description: "Keep doing the work you know.",
+            end: { type: "poverty", summary: "Hand weaving no longer paid enough to live on.", how: "Machine-made cloth kept prices low, and your work could not support the family." } },
+          { label: "Ask the parish for help", description: "Go to the parish, the local office in charge of the poor, and ask for support.", go: "RELIEF" },
+        ],
+        locked: [
+          { label: "Switch to a different trade", description: "Learn new work that pays better.", reason: "You can't afford to start over." },
+        ],
+      },
+      RELIEF: {
+        headline: "Asking for help", image: "s12",
+        subhead: "Help for the poor is now given mostly inside the workhouse, a building where poor people live and work in exchange for food and a bed.",
+        body: "In the workhouse, families are separated, and conditions are kept harsh so that only the most desperate will come.",
+        choices: [
+          { label: "Enter the workhouse with your children", description: "Accept help and follow the workhouse's rules.",
+            end: { type: "poverty", image: "s13", summary: "You received help, but your family was split up.", how: "You and your children lived in separate parts of the workhouse." } },
+          { label: "Refuse and take factory work instead", description: "Find a job in a mill rather than enter the workhouse.", go: "POWERLOOM" },
+        ],
+        locked: [
+          { label: "Receive help while living at home", description: "Get a small payment from the local officials and stay in your own home.", reason: "That kind of help is no longer given." },
+        ],
+      },
+      POWERLOOM: {
+        headline: "Working at a power loom", image: "s4b",
+        subhead: "You now work at the kind of machine that replaced your weaving by hand.",
+        body: "You work fixed hours in a mill. Many of the workers are women and children, and women are paid less than men.",
+        choices: [
+          { label: "Keep your job at the looms", description: "Work the fixed hours for the weekly wage.",
+            end: { type: "gettingby", summary: "You kept a steady wage.", how: "The hours were long and the pay was low, but you were paid every week." } },
+          { label: "Keep working while sick so you don't lose your job", description: "Go to the mill even when you are ill.",
+            end: { type: "death", summary: "You died from illness made worse by overwork.", how: "You could not afford to stop working, and your health did not recover." } },
+        ],
+        locked: [
+          { label: "Become a supervisor", description: "Be in charge of the other workers, for better pay.", reason: "Those jobs go to men." },
+        ],
+      },
+    },
+  },
+  {
+    id: "edward", name: "Edward Ashby", role: "Gentleman", age: 19, portrait: "p5",
+    line: "He is educated and from a respected landowning family, but the family's income is shrinking.",
+    you: "You are educated and come from a respected landowning family, but the family's income is shrinking.",
+    changed: "Wealth had mostly come from owning land. More and more, it came from industry, trade and investment, and landowning families had to adapt.",
+    nodes: {
+      START: {
+        headline: "A respected family with less money", image: "s15",
+        subhead: "Income from land is falling while new fortunes are being made in industry.",
+        body: "Your family's land earns less each year, while people in factories, railways and trade are growing rich. You have a good education and a respected family name.",
+        choices: [
+          { label: "Marry into a wealthy manufacturing family", description: "Join your family's name to a family with new money.", go: "MARRY" },
+          { label: "Invest the family's savings in a new company", description: "Buy shares, which are small pieces of ownership, in one of the new companies.", go: "INVEST" },
+          { label: "Train for a profession", description: "Prepare for a respected career such as the law or the church.", go: "PROFESSION" },
+        ],
+        locked: [
+          { label: "Work as a clerk", description: "Take a paid job in an office.", reason: "Your family considers it beneath them." },
+        ],
+      },
+      MARRY: {
+        headline: "Marrying into new wealth", image: null,
+        subhead: "Her family wants your name, and your family needs their money.",
+        body: "Your wife's family is pleased to be connected to yours. Her father still controls the family money.",
+        choices: [
+          { label: "Join your father-in-law's business", description: "Learn the business and work alongside her family.",
+            end: { type: "wealth", summary: "Your family became wealthy again through industry.", how: "The business grew, and you shared in its profits." } },
+          { label: "Spend a lot so you look as rich as other gentlemen", description: "Live in the style your family is used to.",
+            end: { type: "poverty", image: "s16", summary: "You ran out of money.", how: "You spent more than you had and fell into debt, keeping your name but losing your income." } },
+        ],
+        locked: [
+          { label: "Run the business yourself", description: "Take charge of the firm and its mills.", reason: "Your father-in-law only trusts his own sons with it." },
+        ],
+      },
+      INVEST: {
+        headline: "Investing in new companies", image: "s15d",
+        subhead: "Many people are buying shares in new companies.",
+        body: "Share prices are rising quickly, and some investors are making large profits.",
+        choices: [
+          { label: "Sell your shares while prices are high", description: "Take your profit now.",
+            end: { type: "wealth", summary: "Your investment restored the family's money.", how: "You sold before prices fell and kept the profit." } },
+          { label: "Keep your shares and wait for prices to rise further", description: "Hold on in the hope of a larger profit.",
+            end: { type: "poverty", image: "s16", summary: "You lost the family's savings.", how: "Prices collapsed, and your family kept its house and name but had little money." } },
+        ],
+        locked: [
+          { label: "Get advice from the company's leaders", description: "Ask the people who run the company what they expect.", reason: "You are not part of their circle." },
+        ],
+      },
+      PROFESSION: {
+        headline: "Training for a profession", image: null,
+        subhead: "Gentlemen were not supposed to work in business, but they could train for a respected career.",
+        body: "The law, the church and government jobs are all thought of as proper work for a gentleman. Each one needs years of training or the right family connections. Your education gives you a start in any of them.",
+        choices: [
+          { label: "Train as a lawyer", description: "Work for businesses and landowners in the courts.",
+            end: { type: "wealth", summary: "Your legal work made you wealthy.", how: "Growing businesses needed lawyers, and you earned well." } },
+          { label: "Become a minister", description: "Lead the church in a country village.",
+            end: { type: "gettingby", summary: "You lived a respectable, modest life.", how: "You had a steady income and a good reputation, but were not rich." } },
+          { label: "Take a government job overseas", description: "Work for the government in one of Britain's colonies.",
+            end: { type: "death", summary: "You died of disease overseas.", how: "Many people sent to work in Britain's colonies died from diseases they had no resistance to." } },
+        ],
+        locked: [
+          { label: "Become an army officer", description: "Pay for an officer's rank and lead soldiers.", reason: "Your family can't afford the price of an officer's rank." },
+        ],
+      },
+    },
+  },
+  {
+    id: "clara", name: "Clara Whitley", role: "Mill owner's daughter", age: 19, portrait: "p6",
+    line: "Her father's mills have made the family rich, but the business will go to her brother.",
+    you: "Your father's mills have made the family rich, but the old landowning families look down on you, and the business will go to your brother.",
+    changed: "Industry made some families rich enough to compete with the old landowners, but money did not bring full acceptance, and as a woman she was shut out of the most powerful positions.",
+    nodes: {
+      START: {
+        headline: "A wealthy family without social acceptance", image: "s14",
+        subhead: "The old landowning families look down on money made in business.",
+        body: "Your father's mills have made your family rich. The old landowning families do not treat you as equals. Your brother will inherit the business.",
+        choices: [
+          { label: "Marry into an old landowning family", description: "Join your family's money to a family with an old name.", go: "GENTRY" },
+          { label: "Help your father with the business privately", description: "Use what you know about the mills, out of public view.", go: "BUSINESS" },
+          { label: "Use your money to help the poor", description: "Find out how your family's workers live.", go: "REFORM" },
+        ],
+        locked: [
+          { label: "Run the mills yourself", description: "Take charge of the family business.", reason: "The business will go to your brother." },
+        ],
+      },
+      GENTRY: {
+        headline: "Marrying into a landowning family", image: null,
+        subhead: "Your family's money pays to run your husband's large country home and lands.",
+        body: "Once you are married, everything you own legally belongs to your husband.",
+        choices: [
+          { label: "Live as the wife of a landowner", description: "Take your place among the wealthy families of the countryside.",
+            end: { type: "wealth", summary: "You lived in comfort and gained social standing.", how: "Your money supported the estate, and your family was accepted by the landowning class." } },
+          { label: "Leave all money decisions to your husband", description: "Let him manage everything, as most husbands expect.",
+            end: { type: "gettingby", summary: "Your husband's debts reduced your fortune.", how: "You remained comfortable, but much of your money was lost to your husband's spending." } },
+        ],
+        locked: [
+          { label: "Keep control of your own money", description: "Manage your fortune yourself after you marry.", reason: "By law, it belongs to your husband." },
+        ],
+      },
+      BUSINESS: {
+        headline: "Helping with the business", image: "s3",
+        subhead: "You understand the mills better than your brother does.",
+        body: "Business goes through periods of growth and decline. Your advice is used, but only in private.",
+        choices: [
+          { label: "Advise growing the business carefully", description: "Suggest growing slowly and saving money for hard times.",
+            end: { type: "wealth", summary: "The business grew under your brother's name.", how: "Your advice helped the mills succeed, though you received no public credit." } },
+          { label: "Support your brother's risky new plan", description: "Back his plan to borrow heavily and expand quickly.",
+            end: { type: "poverty", summary: "The business failed.", how: "When business slowed down, the company could not pay its debts. The family lost the mills and the house." } },
+        ],
+        locked: [
+          { label: "Become a partner in the business", description: "Have your name on the firm and a share of its profits.", reason: "Only sons are made partners." },
+        ],
+      },
+      REFORM: {
+        headline: "Seeing how the workers live", image: "s17",
+        subhead: "You see the living conditions of the people who work in your family's mills.",
+        body: "You visit workers' homes and find crowded rooms, sick children and dirty water. Your family thinks this is not proper for a wealthy young woman.",
+        choices: [
+          { label: "Pay for schools and better housing with your father's support", description: "Persuade your father to pay for improvements for the workers.",
+            end: { type: "wealth", summary: "You stayed wealthy and used some of it to help workers.", how: "Some workers' children went to school and some families moved into better housing." } },
+          { label: "Nurse sick workers yourself when disease spreads", description: "Care for the sick in their homes when disease breaks out.",
+            end: { type: "death", summary: "You died of the disease you were treating.", how: "You caught the illness while caring for the sick." } },
+        ],
+        locked: [
+          { label: "Run for Parliament to change the law", description: "Try to win a seat in Parliament, where the laws on factories are made.", reason: "Women cannot vote or run for Parliament." },
+        ],
+      },
+    },
+  },
+];
+
+const ENDINGS = {
+  death:     { name: "Death",      eyebrow: "In memory",          orn: "✝" },
+  poverty:   { name: "Poverty",    eyebrow: "Notice to the town",      orn: "◆" },
+  gettingby: { name: "Getting by", eyebrow: "Public notice",      orn: "◆" },
+  wealth:    { name: "Wealth",     eyebrow: "An announcement",    orn: "⁂" },
+};
+const ORDER = ["death", "poverty", "gettingby", "wealth"];
+
+/* =====================================================================
+   RENDERING
+   ===================================================================== */
+const app = document.getElementById("app");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let game = null; // { person, node, path: [{ headline, choice }] }
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const byId = id => PEOPLE.find(p => p.id === id);
+const first = p => p.name.split(" ")[0];
+
+function srcset(a) {
+  return a.w.map(w => `${IMG_DIR}${a.file}-${w}.webp ${w}w`).join(", ");
+}
+function imgTag(key, { sizes = "100vw", lazy = true, cls = "", alt } = {}) {
+  const a = ART[key];
+  if (!a) return "";
+  const mid = a.w[Math.min(1, a.w.length - 1)];
+  return `<img src="${IMG_DIR}${a.file}-${mid}.webp" srcset="${srcset(a)}" sizes="${sizes}"
+    width="${a.w[a.w.length - 1]}" height="${Math.round(a.w[a.w.length - 1] / a.ratio)}"
+    alt="${esc(alt ?? a.alt)}" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"
+    style="object-position:${a.pos || "50% 50%"}" class="${cls}">`;
+}
+function plate(key, { sizes, lazy, aspect } = {}) {
+  const a = ART[key];
+  if (!a) return "";
+  const ar = aspect || a.aspect || a.ratio;
+  return `<figure class="plate"><div class="frame"><div class="inner" style="aspect-ratio:${ar}">${imgTag(key, { sizes, lazy })}</div></div></figure>`;
+}
+const divider = (o = "◆") => `<div class="divider" aria-hidden="true"><span class="orn">${o}</span></div>`;
+
+function show(html, { narrow = false, worn = false, focus = null } = {}) {
+  app.className = "sheet" + (narrow ? " narrow" : "") + (worn ? " worn" : "");
+  app.innerHTML = html;
+  if (!reduce.matches) { void app.offsetWidth; app.classList.add("page-in"); }
+  window.scrollTo({ top: 0, behavior: "instant" });
+  const f = focus ? app.querySelector(focus) : null;
+  (f || app).focus({ preventScroll: true });
+}
+
+/* ---------- A. title / character select ---------- */
+function renderTitle() {
+  game = null;
+  document.title = "Soot & Spindle";
+  const cards = PEOPLE.map((p, i) => `
+    <li><a class="card" href="#play/${p.id}">
+      <div class="portrait-frame"><div class="inner">${imgTag(p.portrait, { sizes: "(max-width: 579px) 92vw, (max-width: 899px) 45vw, 330px", lazy: i > 2, alt: ART[p.portrait]?.alt })}</div></div>
+      <div class="who">
+        <h3 class="name">${esc(p.name)}</h3>
+        <span class="band">${esc(p.role)}</span>
+        <p class="age">Age ${p.age}</p>
+        <p class="line">${esc(p.line)}</p>
+      </div>
+    </a></li>`).join("");
+  show(`
+    <header class="masthead">
+      <hr class="double">
+      <p class="kicker">A choose-your-path game</p>
+      <hr class="double flip">
+      <h1>Soot <span class="amp">&amp;</span> Spindle</h1>
+      <p class="sub">A life in industrial Britain</p>
+      <hr class="double">
+      <p class="smallcaps">Ordinary lives in the age of mills, mines and machines</p>
+      <hr class="double flip">
+    </header>
+    <div class="banner">${plate("t1", { sizes: "(max-width: 1100px) 100vw, 1000px", lazy: false, aspect: "21 / 8" })}</div>
+    <section class="choose" aria-labelledby="choose-h">
+      <h2 id="choose-h">Choose a life</h2>
+      ${divider("◆")}
+      <p class="instructions">Read each scene and choose what to do.</p>
+      <ul class="cards">${cards}</ul>
+      <div class="ticket-row"><button class="ticket" id="random" type="button"><span>Choose a character at random</span></button></div>
+    </section>
+    `);
+  app.querySelector("#random").onclick = () => {
+    const p = PEOPLE[Math.floor(Math.random() * PEOPLE.length)];
+    location.hash = "play/" + p.id;
+  };
+}
+
+/* ---------- shared bits for scene and ending ---------- */
+function running(p) {
+  return `<header class="running"><a href="#" class="l">Soot &amp; Spindle</a><span class="r">${esc(p.name)} · <em>${esc(p.role)}</em></span></header>`;
+}
+function youStrip(p) {
+  return `<section class="you brackets" aria-label="Your character">
+    <div class="oval">${imgTag(p.portrait, { sizes: "90px", lazy: false })}</div>
+    <div><p class="label">You are</p><p class="nm">${esc(p.name)}, <small>${esc(p.role.toLowerCase())}, age ${p.age}</small></p><p class="sit">${esc(p.you)}</p></div>
+  </section>`;
+}
+
+/* ---------- B. scene ---------- */
+function startGame(id) {
+  const p = byId(id);
+  if (!p) return renderTitle();
+  game = { person: p, node: "START", path: [] };
+  renderScene();
+}
+function renderScene() {
+  const p = game.person, n = p.nodes[game.node];
+  document.title = `${n.headline} · Soot & Spindle`;
+  const hasImg = !!(n.image && ART[n.image]);
+  const open = n.choices.map((c, i) => `
+    <li><button class="choice" type="button" data-i="${i}">
+      <span class="num" aria-hidden="true">${i + 1}</span>
+      <span><span class="ctitle">${esc(c.label)}</span><span class="cdesc">${esc(c.description)}</span></span>
+    </button></li>`).join("");
+  const shut = (n.locked || []).map((c, i) => `
+    <li class="locked">
+      <div class="choice" aria-disabled="true">
+        <span class="num" aria-hidden="true"><span class="lock" style="animation-delay:${120 + i * 70}ms"></span></span>
+        <span><span class="ctitle"><span class="sr">Locked: </span>${esc(c.label)}</span><span class="cdesc">${esc(c.description)}</span><span class="reason">${esc(c.reason)}</span></span>
+      </div>
+    </li>`).join("");
+  const trail = game.path.length
+    ? `<ol>${game.path.map(s => `<li>${esc(s.headline)}</li>`).join("")}</ol>`
+    : `<p class="none">This is the first scene. The scenes you pass through will be listed here.</p>`;
+  show(`
+    ${running(p)}
+    ${youStrip(p)}
+    <article class="scene ${hasImg ? "" : "text-only"}">
+      ${hasImg ? `<div>${plate(n.image, { sizes: "(max-width: 899px) 92vw, 440px", lazy: false })}</div>` : ""}
+      <div>
+        <h1 class="headline" tabindex="-1">${esc(n.headline)}</h1>
+        <p class="subhead">${esc(n.subhead)}</p>
+        ${divider("◆")}
+        <p class="story">${esc(n.body)}</p>
+      </div>
+    </article>
+    <h2 class="what">What will you do?</h2>
+    <ol class="choices">${open}${shut}</ol>
+    <nav class="ribbon" aria-label="Your path so far"><h2>Your path so far</h2>${trail}</nav>
+    `, { narrow: !hasImg, focus: ".headline" });
+  app.querySelectorAll("button.choice").forEach(b => b.onclick = () => choose(+b.dataset.i));
+}
+function choose(i) {
+  const n = game.person.nodes[game.node], c = n.choices[i];
+  game.path.push({ headline: n.headline, choice: c.label });
+  if (c.go) { game.node = c.go; renderScene(); }
+  else { game.end = c.end; renderEnding(); }
+}
+
+/* which endings a character can reach at all */
+function reachable(p) {
+  const out = new Set();
+  Object.values(p.nodes).forEach(n => n.choices.forEach(c => c.end && out.add(c.end.type)));
+  return out;
+}
+
+/* ---------- C. ending ---------- */
+function renderEnding() {
+  const p = game.person, e = game.end, kind = ENDINGS[e.type];
+  document.title = `${kind.name} · ${p.name} · Soot & Spindle`;
+  const can = reachable(p);
+  const four = ORDER.map(k => {
+    const here = k === e.type, ok = can.has(k);
+    return `<li class="${here ? "this" : ok ? "" : "out"}">${ENDINGS[k].name}${here ? `<small>Your ending</small>` : ok ? "" : `<small>Not possible for ${esc(first(p))}</small>`}</li>`;
+  }).join("");
+  const steps = game.path.map(s => `<li><b>${esc(s.headline)}</b><span>You chose: ${esc(s.choice)}.</span></li>`).join("");
+  show(`
+    ${running(p)}
+    <article class="notice ${e.type} ${e.type === "gettingby" ? "brackets" : ""}">
+      <p class="eyebrow"><span class="orn" aria-hidden="true">${kind.orn}</span>&nbsp; ${kind.eyebrow} &nbsp;<span class="orn" aria-hidden="true">${kind.orn}</span></p>
+      <div class="portrait">${imgTag(p.portrait, { sizes: "160px", lazy: false })}</div>
+      <p class="nm">${esc(p.name)}</p>
+      <p class="role">${esc(p.role)}, age ${p.age}</p>
+      <hr class="double">
+      <h1 class="endname" tabindex="-1">${kind.name}</h1>
+      <hr class="double flip">
+      <p class="summary" style="margin-top:16px">${esc(e.summary)}</p>
+      <h2 class="sr">The four endings</h2>
+      <ul class="fourways">${four}</ul>
+      <h2>How it ended</h2>
+      <p class="body">${esc(e.how)}</p>
+      <h2>What changed for you</h2>
+      <p class="body">${esc(p.changed)}</p>
+      <h2>Your path</h2>
+      <ol class="yourpath">${steps}</ol>
+      ${e.image && ART[e.image] ? plate(e.image, { sizes: "(max-width: 700px) 90vw, 620px" }) : ""}
+      <div class="buttons">
+        <button class="btn dark" type="button" id="again">Play again with this character</button>
+        <a class="btn" href="#">Choose another life</a>
+      </div>
+    </article>
+    `, { narrow: true, worn: e.type === "poverty", focus: ".endname" });
+  app.querySelector("#again").onclick = () => startGame(p.id);
+}
+
+
+/* ---------- routing: #, #play/<id> ---------- */
+function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const m = h.match(/^play\/(\w+)$/);
+  if (m) {
+    if (game && game.person.id === m[1]) return game.end ? renderEnding() : renderScene();
+    return startGame(m[1]);
+  }
+  renderTitle();
+}
+addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
