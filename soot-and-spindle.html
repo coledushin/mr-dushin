@@ -363,7 +363,14 @@
     .oval { width: 64px; height: 80px; }
     .choice { grid-template-columns: 40px 1fr; gap: 10px; padding: 14px 14px 14px 10px; }
     .num { font-size: 32px; }
-    .notice.death { border-width: 9px; }
+    .notice.death { border-width: 6px; outline-offset: 3px; }
+    .notice.death::before { inset: -10px; background-size: 18px 18px; }
+    .notice.death::after { inset: 6px; }
+    .running .role { display: none; }
+    .notice .eyebrow { font-size: 11.5px; letter-spacing: .16em; white-space: nowrap; }
+    .notice h2 { font-size: 12.5px; letter-spacing: .1em; gap: 10px; }
+    .notice .endname.long { font-size: 8.6vw; white-space: nowrap; }
+    .buttons .btn { width: 100%; }
     /* keep the random button on one line on phones */
     .random { white-space: nowrap; font-size: clamp(10.5px, 3.3vw, 12.5px); letter-spacing: .05em; padding: 12px 14px 10px; gap: 9px; max-width: 100%; }
     .random .die { width: 20px; height: 20px; border-width: 2px; --p: radial-gradient(circle, currentColor 0 1.6px, transparent 2px); background-size: 6px 6px; }
@@ -883,7 +890,7 @@ function renderTitle() {
 
 /* ---------- shared bits for scene and ending ---------- */
 function running(p) {
-  return `<header class="running"><a href="#" class="l">Soot &amp; Spindle</a><span class="r">${esc(p.name)} · <em>${esc(p.role)}</em></span></header>`;
+  return `<header class="running"><a href="#" class="l">Soot &amp; Spindle</a><span class="r">${esc(p.name)}<span class="role"> · <em>${esc(p.role)}</em></span></span></header>`;
 }
 function youStrip(p) {
   return `<section class="you brackets" aria-label="Your character">
@@ -968,7 +975,7 @@ function renderEnding() {
       <p class="nm">${esc(p.name)}</p>
       <p class="role">${esc(p.role)}, age ${p.age}</p>
       <hr class="double">
-      <h1 class="endname" tabindex="-1">${kind.name}</h1>
+      <h1 class="endname${kind.name.length > 7 ? " long" : ""}" tabindex="-1">${kind.name}</h1>
       <hr class="double flip">
       <p class="summary" style="margin-top:16px">${esc(e.summary)}</p>
       <h2 class="sr">The four endings</h2>
