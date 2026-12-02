@@ -359,8 +359,13 @@
   @media (max-width: 579px) {
     body { padding: 0; font-size: 18px; }
     .sheet { padding-top: 22px; box-shadow: none; }
-    .you { gap: 14px; padding: 12px; }
-    .oval { width: 64px; height: 80px; }
+    /* portrait beside the name, the description full width underneath */
+    .you { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto auto; column-gap: 14px; padding: 12px; }
+    .you > div:not(.oval) { display: contents; }
+    .you .oval { grid-row: 1 / 3; grid-column: 1; width: 56px; height: 70px; }
+    .you .label { grid-column: 2; grid-row: 1; align-self: end; }
+    .you .nm { grid-column: 2; grid-row: 2; align-self: start; }
+    .you .sit { grid-column: 1 / -1; grid-row: 3; margin-top: 10px; }
     .choice { grid-template-columns: 40px 1fr; gap: 10px; padding: 14px 14px 14px 10px; }
     .num { font-size: 32px; }
     .notice.death { border-width: 6px; outline-offset: 3px; }
