@@ -123,7 +123,6 @@
     font: 400 clamp(28px, 4vw, 42px)/1.05 var(--slab); text-transform: uppercase; letter-spacing: .04em;
     text-align: center; margin: 26px 0 0; text-shadow: 0 0 .3px var(--ink);
   }
-  .instructions { text-align: center; font-style: italic; font-size: 16px; margin: 0 auto 22px; max-width: 40em; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; list-style: none; padding: 0; margin: 0; }
   @media (max-width: 899px) { .cards { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 579px) { .cards { grid-template-columns: 1fr; } }
@@ -147,21 +146,18 @@
   }
   .card .age { font: italic 400 15px/1.2 var(--body); margin: 0 0 6px; }
   .card .line { margin: 0; font-size: 15.5px; line-height: 1.5; }
-  .ticket-row { text-align: center; margin: 32px 0 6px; }
-  .ticket {
-    position: relative; cursor: pointer;
-    font: 700 15px/1 var(--head); letter-spacing: .14em; text-transform: uppercase; color: var(--red);
-    background:
-      radial-gradient(circle at 0 50%, var(--paper) 9px, transparent 9.5px),
-      radial-gradient(circle at 100% 50%, var(--paper) 9px, transparent 9.5px),
-      var(--paper-lt);
-    border: 3px solid var(--red); padding: 0; min-height: 58px;
-    transform: rotate(-1.2deg);
-    transition: transform .12s ease;
+  .random-row { text-align: center; margin: 4px 0 30px; }
+  .random { gap: 12px; }
+  /* a die drawn in CSS: a rounded square with five dots */
+  .die {
+    flex: none; width: 24px; height: 24px; border: 2.5px solid currentColor; border-radius: 5px; box-sizing: border-box;
+    --p: radial-gradient(circle, currentColor 0 2px, transparent 2.5px);
+    background: var(--p) 2px 2px / 7px 7px no-repeat, var(--p) calc(100% - 2px) 2px / 7px 7px no-repeat,
+      var(--p) center / 7px 7px no-repeat,
+      var(--p) 2px calc(100% - 2px) / 7px 7px no-repeat, var(--p) calc(100% - 2px) calc(100% - 2px) / 7px 7px no-repeat;
+    transform: rotate(-8deg); transition: transform .2s ease;
   }
-  .ticket span { display: block; margin: 5px; padding: 13px 30px 11px; border: 1.5px dashed var(--red); }
-  .ticket:hover, .ticket:focus-visible { transform: rotate(0deg) scale(1.03); }
-  .ticket:active { transform: rotate(0deg) scale(.98); }
+  .random:hover .die, .random:focus-visible .die { transform: rotate(82deg); }
 
   /* ---------- running header ---------- */
   .running {
@@ -367,13 +363,11 @@
     .oval { width: 64px; height: 80px; }
     .choice { grid-template-columns: 40px 1fr; gap: 10px; padding: 14px 14px 14px 10px; }
     .num { font-size: 32px; }
-    .ticket span { padding: 13px 18px 11px; }
     .notice.death { border-width: 9px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .card:hover, .card:focus-visible, .choice:hover, .choice:focus-visible, .choice:active, .btn:hover, .btn:active, .ticket:hover, .ticket:active { transform: none; }
-    .ticket { transform: rotate(-1.2deg); }
+    .card:hover, .card:focus-visible, .choice:hover, .choice:focus-visible, .choice:active, .btn:hover, .btn:active { transform: none; }
   }
 </style>
 
@@ -874,9 +868,8 @@ function renderTitle() {
     <section class="choose" aria-labelledby="choose-h">
       <h2 id="choose-h">Choose a life</h2>
       ${divider("◆")}
-      <p class="instructions">Read each scene and choose what to do.</p>
+      <div class="random-row"><button class="btn random" id="random" type="button"><span class="die" aria-hidden="true"></span>Choose a character at random</button></div>
       <ul class="cards">${cards}</ul>
-      <div class="ticket-row"><button class="ticket" id="random" type="button"><span>Choose a character at random</span></button></div>
     </section>
     `);
   app.querySelector("#random").onclick = () => {
