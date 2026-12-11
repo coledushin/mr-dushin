@@ -389,13 +389,22 @@ body.preview-handout #handout { display: block; max-width: 7.3in; margin: 0 auto
 .t-ticket .h-box.h-focus { text-align: center; margin-bottom: .8em; }
 .t-part { margin-bottom: .75em; break-inside: avoid; }
 .t-part > p .h-label { display: inline; margin: 0; }
-.t-note { text-align: center; margin: -.2em 0 .6em !important; }
+.t-note { text-align: center; margin: -.2em 0 .5em !important; }
 .t-circle { font-size: 12.5pt; border-bottom: 1px solid #000; padding: .45em 0 .35em; margin-top: .2em !important; }
 .t-people { display: grid; grid-template-columns: repeat(5, 1fr); border: 1.5px solid #000; margin-top: .4em; }
 .t-people > div { display: grid; justify-items: center; gap: .45em; padding: .5em .3em .6em; text-align: center; }
 .t-people > div + div { border-left: 1px solid #000; }
 .t-people i { width: .95em; height: .95em; border: 1.5px solid #000; }
 .t-bank { list-style: none; padding-left: .2em !important; }
+.t-doc { margin-bottom: .6em; }
+.t-doc .h-label { margin-bottom: .2em; }
+.t-docbox { border: 1px solid #000; margin: 0 .35in; padding: .45em .8em .5em; font-size: 10.5pt; line-height: 1.28; }
+.t-docbox p + p { margin-top: .35em; }
+#handout .t-docbox p.t-vocab { margin-top: .5em; font-size: 9.5pt; line-height: 1.25; }
+.t-source { text-align: right; font-size: 10pt; margin-top: .25em !important; }
+.t-frame { margin: .3em 0 0 !important; line-height: 1.8; }
+.t-bankgrid li:last-child { grid-column: 1 / -1; }
+.t-bankgrid { display: grid; grid-template-columns: 1fr 1fr; gap: .1em 1.2em; font-size: 10.5pt; margin: .2em 0 0; }
 .t-bank li::before { content: ""; display: inline-block; width: .7em; height: .7em; border: 1.3px solid #000; border-radius: 50%; margin-right: .55em; vertical-align: -.05em; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -582,8 +591,8 @@ function chips(fx) {
 /* ============ SCREENS ============ */
 /* Lesson text shared by the screens and the printed student handout. */
 const LESSON = {
-  focus: "Was the Reign of Terror necessary to save the Revolution?",
-  target: "I can decide whether the Reign of Terror was necessary and back up my answer with evidence.",
+  focus: "Why did the Reign of Terror continue after France began winning the war?",
+  target: "I can explain why the Reign of Terror continued after France began winning the war, using evidence from the game and a primary source.",
   launchTitle: "France, 1793",
   launch: [
     "Your country has experienced years of inequality, poverty, and political unrest. Last year, the monarchy was thrown out and a republic was founded. Now, King Louis XVI is on trial. Foreign monarchies whisper of war against France to restore him to power, and some French citizens are rebelling against the new revolutionary government.",
@@ -734,8 +743,8 @@ function endView() {
     </ol>
     <div class="slip exit" style="--r:-.5deg">
       <div class="kind">Exit question</div>
-      <p class="q">Was the Reign of Terror necessary to save the Revolution?</p>
-      <p class="how">Make a claim. Support it with evidence from <b>two</b> people above. Then name one reason someone might disagree.</p>
+      <p class="q">${LESSON.focus}</p>
+      <p class="how">Read the source on your exit ticket. Then answer parts A, B, and C.</p>
     </div>
     <button class="link-btn light" id="restart">Start over</button>
   </div>`;
@@ -745,8 +754,8 @@ function guideHTML() {
   return slip("Guide du professeur", "Teacher guide · 45 minutes", `
     <ol>
       <li><b>Launch and intro, 10 min:</b> students answer the launch question as they arrive (about 5 min), then share a few answers. Click Begin, read the title screen aloud, and review republic, guillotine and Reign of Terror.</li>
-      <li><b>Five rounds, 5 min each:</b> read the slips aloud (1 min). Partners talk using the reasons, with the 2-minute timer (2 min). To change the timer, click the time and type a new one: 130 for 1:30, 300 for 3:00, or 30 for 30 seconds. Students raise hands while you enter the count and stamp the verdict (30 sec). Read what happened and ask the discussion question (1½ min).</li>
-      <li><b>Wrap-up, 10 min:</b> students answer the exit question in writing: a claim, evidence from two people, and one counterargument.</li>
+      <li><b>Five rounds, 4½ min each:</b> read the slips aloud (1 min). Partners talk using the reasons, with the 1:30 timer (1½ min). To change the timer, click the time and type a new one: 130 for 1:30, 300 for 3:00, or 30 for 30 seconds. Students raise hands while you enter the count and stamp the verdict (30 sec). Read what happened and ask the discussion question (1½ min).</li>
+      <li><b>Wrap-up, 12½ min:</b> hand out the exit ticket. Students read the Robespierre source and answer parts A, B, and C in writing. Give the scaffolded version (word bank and sentence frame) to students who need it.</li>
     </ol>
     <ul>
       <li>All five people are real, and all five were executed. Sparing the King, Queen or Girondins fills the danger bar. Sparing Danton ends the game at once. Sparing Robespierre fills the fear bar. Only the choices that really happened keep the game going.</li>
@@ -755,8 +764,8 @@ function guideHTML() {
       <li>After a game over you can vote again, or continue with what really happened.</li>
       <li>Hover over a paper slip to straighten it. In the top right corner: the music-note button mutes the background music, the speaker button mutes the guillotine, and the corners button goes full screen.</li>
     </ul>
-    <p style="margin:.2em 0 .4em"><b>Student handout:</b> a black-and-white copy of the launch, focus question, learning target, instructions, and every person’s evidence and vocabulary. Print it below in English or Spanish, or press ⌘P (Ctrl+P on Windows) on any screen for English. <b>Exit tickets</b> print as three versions, one per page, also in English or Spanish.</p>
-    <div class="print-row"><span>Print:</span><button class="print-btn" id="printHandout">Student handout</button><button class="print-btn" id="printHandoutEs">Spanish handout</button><button class="print-btn" id="printExit">Exit tickets</button><button class="print-btn" id="printExitEs">Spanish exit tickets</button></div>
+    <p style="margin:.2em 0 .4em"><b>Student handout:</b> a black-and-white copy of the launch, focus question, learning target, instructions, and every person’s evidence and vocabulary. Print it below in English or Spanish, or press ⌘P (Ctrl+P on Windows) on any screen for English. <b>Exit tickets</b> print as two versions, one per page: standard, and scaffolded with a word bank and sentence frame.</p>
+    <div class="print-row"><span>Print:</span><button class="print-btn" id="printHandout">Student handout</button><button class="print-btn" id="printHandoutEs">Spanish handout</button><button class="print-btn" id="printExit">Exit tickets</button></div>
     <div class="guide-close"><button class="link-btn" id="closeGuide">Close</button></div>`, "", 0);
 }
 
@@ -917,7 +926,7 @@ function nextCase() {
 }
 
 // The teacher can click the clock and type a new length; it is remembered for later rounds.
-let dur = 120;
+let dur = 90;
 try { const saved = Number(localStorage.getItem("rot-timer")); if (saved >= 1 && saved <= 3600) dur = saved; } catch (e) {}
 let timerId = null, left = dur;
 function fmtTime(sec) { return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
@@ -980,7 +989,6 @@ document.addEventListener("click", (e) => {
   if (b.id === "printHandout") { printHandout("en"); return; }
   if (b.id === "printHandoutEs") { printHandout("es"); return; }
   if (b.id === "printExit") { printHandout("exit"); return; }
-  if (b.id === "printExitEs") { printHandout("exit-es"); return; }
   if (b.dataset.vote) { const k = b.dataset.vote; S.votes[k] = Math.max(0, Math.min(60, S.votes[k] + Number(b.dataset.d))); return updateVoteUI(); }
   if (b.id === "decide") { const v = S.votes; return decide(v.ex > v.sp ? "ex" : "sp"); }
   if (b.dataset.tie) return decide(b.dataset.tie, true);
@@ -1126,71 +1134,49 @@ function handoutHTML(lang = "en") {
 }
 function setHandout(kind) {
   const h = $("#handout");
-  h.innerHTML = kind === "exit" ? exitTicketsHTML("en") : kind === "exit-es" ? exitTicketsHTML("es") : handoutHTML(kind);
-  h.lang = kind === "es" || kind === "exit-es" ? "es" : "en";
+  h.innerHTML = kind === "exit" ? exitTicketsHTML() : handoutHTML(kind);
+  h.lang = kind === "es" ? "es" : "en";
 }
-/* Printable exit tickets: three versions, one per page, in English or Spanish. */
+/* Printable exit tickets: a source-based short-answer ticket (parts A, B, C), standard and scaffolded, one per page. */
 const EXIT_TEXT = {
-  en: { name: "Name", date: "Date", title: "Exit Ticket", sub: "The Reign of Terror", focus: LESSON.focus,
-        claim: "Claim", evidence: "Evidence", reasoning: "Reasoning", counter: "Counterargument", rebuttal: "Rebuttal",
-        claimOne: "Respond to the prompt in one sentence.", circleOne: "Circle one below.",
-        circle: "The Reign of Terror &nbsp;[ <b>was</b> &nbsp;/&nbsp; <b>was not</b> ]&nbsp; necessary to save the Revolution.",
-        evTwo: "Choose two people we judged today. Give a fact about their case that supports your claim.",
-        reTwo: "For each piece of evidence, explain how their case supports your claim.",
-        counterQ: "What would someone who disagrees with you say? Use a fact from the game.",
-        rebuttalQ: "Why is your claim still stronger?",
-        note: "Use at least 2 terms from the Word Bank below.",
-        evOne: "Choose one person we judged today.", fact: "Give a fact about their case that supports your claim.",
-        reOne: "Explain how their case supports your claim.", bankTitle: "Word Bank",
-        names: ["King Louis XVI", "Marie Antoinette", "The Girondins", "Danton", "Robespierre"],
-        bank: [["treason", "betraying your own country"], ["royalist", "a person who wants a king"], ["revolt", "when people fight against their own government"],
-               ["traitor", "a person who betrays their country"], ["mercy", "choosing not to punish someone"], ["danger", "the threat from enemy armies"],
-               ["fear", "how afraid lawmakers were of the Committee"]] },
-  es: { name: "Nombre", date: "Fecha", title: "Boleto de salida", sub: "El Reinado del Terror", focus: LESSON_ES.focus,
-        claim: "Afirmación", evidence: "Evidencia", reasoning: "Razonamiento", counter: "Contraargumento", rebuttal: "Refutación",
-        claimOne: "Responde a la pregunta en una oración.", circleOne: "Encierra en un círculo una opción.",
-        circle: "El Reinado del Terror &nbsp;[ <b>fue</b> &nbsp;/&nbsp; <b>no fue</b> ]&nbsp; necesario para salvar la Revolución.",
-        evTwo: "Elige a dos personas que juzgamos hoy. Da un dato sobre su caso que apoye tu afirmación.",
-        reTwo: "Para cada evidencia, explica cómo su caso apoya tu afirmación.",
-        counterQ: "¿Qué diría alguien que no está de acuerdo contigo? Usa un dato del juego.",
-        rebuttalQ: "¿Por qué tu afirmación sigue siendo más fuerte?",
-        note: "Usa al menos 2 términos del banco de palabras de abajo.",
-        evOne: "Elige a una persona que juzgamos hoy.", fact: "Da un dato sobre su caso que apoye tu afirmación.",
-        reOne: "Explica cómo su caso apoya tu afirmación.", bankTitle: "Banco de palabras",
-        names: ["El rey Luis XVI", "María Antonieta", "Los girondinos", "Danton", "Robespierre"],
-        bank: [["traición (treason)", "traicionar a tu propio país"], ["realista (royalist)", "una persona que quiere un rey"],
-               ["revuelta (revolt)", "cuando la gente lucha contra su propio gobierno"], ["traidor (traitor)", "una persona que traiciona a su país"],
-               ["clemencia (mercy)", "decidir no castigar a alguien"], ["peligro (danger)", "la amenaza de los ejércitos enemigos"],
-               ["miedo (fear)", "cuánto miedo les tenían los legisladores al Comité"]] },
+  name: "Name", date: "Date", title: "Exit Ticket", sub: "The Reign of Terror", focus: LESSON.focus,
+  directions: "Read the document, then answer parts A, B, and C.",
+  docLabel: "Document",
+  doc: [
+    "Without, all the tyrants encircle you; within, all tyranny's friends conspire; they will conspire until hope is <b>wrested</b> from crime. We must smother the internal and external enemies of the Republic or perish with it; now in this situation, the first <b>maxim</b> of your policy ought to be to lead the people by reason and the people's enemies by terror.",
+    "If the <b>spring</b> of popular government in time of peace is virtue, the springs of popular government in revolution are at once virtue and terror: virtue, without which terror is fatal; terror, without which virtue is powerless. Terror is nothing other than justice, prompt, severe, inflexible; it is therefore an <b>emanation</b> of virtue…",
+    "Society owes protection only to peaceable citizens; the only citizens in the Republic are the republicans. For it, the <b>royalists</b>, the conspirators are only strangers or, rather, enemies.",
+  ],
+  docVocab: [["wrested", "taken by force"], ["maxim", "rule"], ["spring", "the force that makes something move"], ["emanation", "something that flows out of something else"], ["royalists", "supporters of the king"]],
+  source: "Source: Maximilien Robespierre, leader of the Committee of Public Safety, speech to the National Convention, Paris, February 5, 1794",
+  qA: "<b>Identify</b> one claim Robespierre makes about how the government should treat the enemies of the Republic.",
+  qB: "<b>Describe</b> one historical situation in 1793 or 1794 that led Robespierre to make this argument.",
+  qC: "<b>Explain</b> one reason the Reign of Terror continued after France began winning the war in 1794.",
+  frame: "The Terror continued after France began winning the war <b>because</b> ______________________________, <b>but</b> ______________________________, <b>so</b> ______________________________.",
+  bankTitle: "Word Bank",
+  bank: [["danger", "the threat from enemy armies"], ["fear", "how afraid lawmakers were of the Committee"], ["Fleurus", "a battle in 1794 that France won"],
+         ["rival", "someone who competes with you for power"], ["Law of Suspects", "a September 1793 law that let the Committee arrest anyone who seemed disloyal"]],
 };
-function exitTicketsHTML(lang = "en") {
-  const X = EXIT_TEXT[lang];
+function exitTicketsHTML() {
+  const X = EXIT_TEXT;
   const lines = (n) => `<div class="h-lines">${"<div></div>".repeat(n)}</div>`;
   const head = `
       <div class="h-namerow"><span class="h-name">${X.name}: <i></i></span><span class="h-date">${X.date}: <i></i></span></div>
       <header class="h-title"><h1>${X.title}</h1><span class="h-sub">${X.sub}</span></header>
-      <div class="h-box h-focus"><p>${X.focus}</p></div>`;
+      <div class="h-box h-focus"><p>${X.focus}</p></div>
+      <p class="t-note">${X.directions}</p>
+      <div class="t-doc">
+        <div class="h-label">${X.docLabel}</div>
+        <div class="t-docbox">${X.doc.map((t) => `<p>${t}</p>`).join("")}
+          <p class="t-vocab">${X.docVocab.map(([w, d]) => `<b>${w}</b>: ${d}`).join("<br>")}</p></div>
+        <p class="t-source">${X.source}</p>
+      </div>`;
   const part = (label, prompt, body) => `<div class="t-part"><p><span class="h-label">${label}.</span> ${prompt}</p>${body}</div>`;
-  const circle = `<p class="t-circle">${X.circle}</p>`;
-  const v1 = head
-    + part(X.claim, X.claimOne, lines(3))
-    + part(X.evidence, X.evTwo, lines(5))
-    + part(X.reasoning, X.reTwo, lines(5))
-    + part(X.counter, X.counterQ, lines(5))
-    + part(X.rebuttal, X.rebuttalQ, lines(5));
-  const v2 = head
-    + part(X.claim, X.circleOne, circle)
-    + part(X.evidence, X.evTwo, lines(5))
-    + part(X.reasoning, X.reTwo, lines(5));
-  const v3 = head
-    + `<p class="t-note">${X.note}</p>`
-    + part(X.claim, X.circleOne, circle)
-    + part(X.evidence, X.evOne,
-        `<div class="t-people">${X.names.map((n) => `<div><span>${n}</span><i></i></div>`).join("")}</div>
-         <p style="margin-top:.6em">${X.fact}</p>${lines(5)}`)
-    + part(X.reasoning, X.reOne, lines(5))
-    + `<div class="t-part"><div class="h-label">${X.bankTitle}</div><ul class="t-bank">${X.bank.map(([w, d]) => `<li><b>${w}</b>: ${d}</li>`).join("")}</ul></div>`;
-  return [v1, v2, v3].map((v) => `<section class="t-ticket">${v}</section>`).join("");
+  const std = head + part("A", X.qA, lines(3)) + part("B", X.qB, lines(3)) + part("C", X.qC, lines(4));
+  const scaf = head + part("A", X.qA, lines(3)) + part("B", X.qB, lines(3))
+    + part("C", X.qC, `<p class="t-frame">${X.frame}</p>`)
+    + `<div class="t-part"><div class="h-label">${X.bankTitle}</div><ul class="t-bank t-bankgrid">${X.bank.map(([w, d]) => `<li><b>${w}</b>: ${d}</li>`).join("")}</ul></div>`;
+  return [std, scaf].map((v) => `<section class="t-ticket">${v}</section>`).join("");
 }
 /* Print a handout; the English one goes back in place afterward so Cmd/Ctrl+P stays English. */
 function printHandout(lang) {
@@ -1200,7 +1186,7 @@ function printHandout(lang) {
   setTimeout(() => setHandout("en"), 500);
 }
 
-function boot(data) { if (data && data.S) S = data.S; else S.screen = "launch"; render(); setHandout({ "#handout-es": "es", "#exit-tickets": "exit", "#exit-tickets-es": "exit-es" }[location.hash] || "en"); }
+function boot(data) { if (data && data.S) S = data.S; else S.screen = "launch"; render(); setHandout({ "#handout-es": "es", "#exit-tickets": "exit" }[location.hash] || "en"); }
 window.claude?.hot?.snapshot?.(() => ({ S: JSON.parse(JSON.stringify(S)) }));
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 </script>
