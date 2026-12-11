@@ -483,7 +483,7 @@ const CASES = [
   spare: ["He is a hero of the Revolution.", "Asking for mercy is not a crime."],
   vocab: [["mercy", "choosing not to punish someone"], ["Reign of Terror", "when the government executed thousands to protect the Revolution"]],
   ex: { fx: { fear: +20 }, say: "Now nobody feels safe. If a hero like Danton can be killed, anyone can." },
-  news: { text: "Victory at Fleurus pushes the enemy out of France. But a new law speeds up trials, and executions in Paris soar.", fx: { danger: -25, fear: +10 } },
+  news: { text: "Victory at Fleurus pushes the enemy out of France. But a new law speeds up trials, and executions in Paris soar.", fx: { danger: -25, fear: +15 } },
   sp: { over: true, title: "Danton Takes Over", say: "Danton’s friends take control of the government. They shut down the Committee and arrest its members, including you." },
   real: "Danton was executed on April 5, 1794. On the scaffold he reportedly said, “Show my head to the people. It is worth seeing.”",
   discuss: "Did Danton have to die for the revolution to live?",
@@ -500,7 +500,7 @@ const CASES = [
   spare: ["Killing him with no trial is what he did to others.", "His enemies ordered killings too. They want to save themselves."],
   vocab: [["traitor", "a person who betrays their country"], ["dictator", "one person with total power"]],
   ex: { win: true, fx: { fear: -50 }, say: "You join the lawmakers who turn on Robespierre. He is arrested and executed, the prisons begin to open, and the Reign of Terror is over." },
-  sp: { win: true, fx: { fear: +30 }, say: "You stand with Robespierre. The other lawmakers turn on him anyway, and they arrest you with him." },
+  sp: { fx: { fear: +30 }, say: "You stand with Robespierre." },
   real: "Robespierre was executed on July 28, 1794, with about twenty of his supporters. The Reign of Terror ended with him.",
   discuss: "Did Robespierre have to die for the revolution to live?",
 },
@@ -720,15 +720,12 @@ function overView() {
 }
 
 function endView() {
-  const last = S.results[CASES.length - 1], fell = !!(last && last.choice === "sp");
   return `
   <div class="end">
     <header class="end-head">
       <div class="eyebrow">July 1794 · The Reign of Terror ends</div>
-      <h1>${fell ? "You Fell with Robespierre" : "You Ended the Terror"}</h1>
-      <p class="lede">${fell
-        ? "Your Committee stood by Robespierre. The other lawmakers arrested you all, and you went to the guillotine with him. The Terror ended anyway."
-        : "Your Committee joined the lawmakers who turned on Robespierre. The prisons opened and the Reign of Terror ended. His fall is called the Ninth of Thermidor, after its date on the revolutionary calendar."}</p>
+      <h1>You Ended the Terror</h1>
+      <p class="lede">Your Committee joined the lawmakers who turned on Robespierre. The prisons opened and the Reign of Terror ended. His fall is called the Ninth of Thermidor, after its date on the revolutionary calendar.</p>
     </header>
     <ol class="judged" aria-label="The people you judged">
       ${CASES.map((c) => `<li><img src="${EMBED[c.img] || `portraits/${c.img}.jpg`}" alt=""><span class="jn">${c.name}</span></li>`).join("")}
@@ -750,7 +747,7 @@ function guideHTML() {
       <li><b>Wrap-up, 10 min:</b> students answer the exit question in writing: a claim, evidence from two people, and one counterargument.</li>
     </ol>
     <ul>
-      <li>All five people are real, and all five were executed. Sparing the King, Queen or Girondins fills the danger bar. Sparing Danton ends the game at once. The Robespierre vote does not end the game early. It decides the ending: execute him and the class ends the Terror; spare him and the class falls with him.</li>
+      <li>All five people are real, and all five were executed. Sparing the King, Queen or Girondins fills the danger bar. Sparing Danton ends the game at once. Sparing Robespierre fills the fear bar. Only the choices that really happened keep the game going.</li>
       <li>Point out the bars as you go: danger falls while fear keeps rising. By July 1794 France is winning the war, yet the killing has sped up. That is why Robespierre fell.</li>
       <li>The first screen gives the class the inquiry question. Each discussion question gathers evidence for it.</li>
       <li>After a game over you can vote again, or continue with what really happened.</li>
