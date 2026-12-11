@@ -373,12 +373,14 @@ body.preview-handout #handout { display: block; max-width: 7.3in; margin: 0 auto
 .h-lines div { border-bottom: 1px solid #000; height: 1.9em; }
 .h-section { margin-bottom: .75em; break-inside: avoid; }
 .h-people { break-before: page; }
-.h-person { border-top: 2px solid #000; padding-top: .45em; margin-bottom: 1em; break-inside: avoid; }
+.h-person { border-top: 2px solid #000; padding-top: .45em; margin-bottom: .6em; line-height: 1.3; break-inside: avoid; }
 .h-person-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
 .h-person-head span { font-family: var(--font-sc); font-size: 11pt; letter-spacing: .04em; }
-.h-person .h-intro { font-style: normal; margin: .2em 0 .45em; }
-.h-person .h-twocol { margin-top: .45em; }
-.h-person .h-twocol > div { border: 1px solid #000; padding: .4em .6em .5em; }
+.h-person .h-intro { font-style: normal; margin: .15em 0 .3em; }
+.h-person .h-twocol { margin-top: .3em; }
+.h-person .h-vocab { margin-top: .35em; font-size: 10.5pt; line-height: 1.3; }
+.h-vocab .h-label { display: inline; }
+.h-person .h-twocol > div { border: 1px solid #000; padding: .3em .55em .4em; }
 .t-ticket + .t-ticket { break-before: page; }
 .t-ticket .h-lines div { height: 1.72em; }
 .t-ticket .h-namerow { margin-bottom: .7em; }
@@ -753,7 +755,7 @@ function guideHTML() {
       <li>After a game over you can vote again, or continue with what really happened.</li>
       <li>Hover over a paper slip to straighten it. In the top right corner: the music-note button mutes the background music, the speaker button mutes the guillotine, and the corners button goes full screen.</li>
     </ul>
-    <p style="margin:.2em 0 .4em"><b>Student handout:</b> a black-and-white copy of the launch, focus question, learning target, instructions and every person’s evidence. Print it below in English or Spanish, or press ⌘P (Ctrl+P on Windows) on any screen for English. <b>Exit tickets</b> print as three versions, one per page, also in English or Spanish.</p>
+    <p style="margin:.2em 0 .4em"><b>Student handout:</b> a black-and-white copy of the launch, focus question, learning target, instructions, and every person’s evidence and vocabulary. Print it below in English or Spanish, or press ⌘P (Ctrl+P on Windows) on any screen for English. <b>Exit tickets</b> print as three versions, one per page, also in English or Spanish.</p>
     <div class="print-row"><span>Print:</span><button class="print-btn" id="printHandout">Student handout</button><button class="print-btn" id="printHandoutEs">Spanish handout</button><button class="print-btn" id="printExit">Exit tickets</button><button class="print-btn" id="printExitEs">Spanish exit tickets</button></div>
     <div class="guide-close"><button class="link-btn" id="closeGuide">Close</button></div>`, "", 0);
 }
@@ -1020,11 +1022,11 @@ const HANDOUT_TEXT = {
   en: { name: "Name", date: "Date", title: "The Reign of Terror", sub: "France · 1793–1794", focus: "Focus question",
         target: "Learning target", launch: "Launch", intro: "Introduction", instructions: "Instructions",
         execute: "Execute", spare: "Spare", bars: "Watch the two bars on the screen:", know: "What we know",
-        reasonsEx: "Reasons to execute", reasonsSp: "Reasons to spare" },
+        reasonsEx: "Reasons to execute", reasonsSp: "Reasons to spare", vocab: "Words to know" },
   es: { name: "Nombre", date: "Fecha", title: "El Reinado del Terror", sub: "Francia · 1793–1794", focus: "Pregunta central",
         target: "Objetivo de aprendizaje", launch: "Actividad inicial", intro: "Introducción", instructions: "Instrucciones",
         execute: "Ejecutar", spare: "Perdonar", bars: "Observa las dos barras en la pantalla:", know: "Lo que sabemos",
-        reasonsEx: "Razones para ejecutar", reasonsSp: "Razones para perdonar" },
+        reasonsEx: "Razones para ejecutar", reasonsSp: "Razones para perdonar", vocab: "Palabras clave" },
 };
 /* Spanish handout text. People are in the same order as CASES. */
 const LESSON_ES = {
@@ -1054,27 +1056,32 @@ const LESSON_ES = {
       intro: "Fue el rey de Francia hasta que el pueblo le quitó el poder.",
       facts: ["En 1791 trató de escapar de Francia disfrazado.", "Cartas secretas mostraron que trabajaba con reyes enemigos.", "Los ejércitos enemigos dicen que luchan para devolverlo al trono."],
       execute: ["Ya intentó escapar una vez. Mientras viva, los realistas tratarán de liberarlo.", "Ayudó a los reyes que atacan a Francia. Cualquier otra persona moriría por eso."],
-      spare: ["Matar a un rey enojará aún más a otros países.", "Podría quedarse en prisión."] },
+      spare: ["Matar a un rey enojará aún más a otros países.", "Podría quedarse en prisión."],
+      vocab: [["realista (royalist)", "una persona que quiere un rey"], ["traición (treason)", "traicionar a tu propio país"]] },
     { name: "La reina María Antonieta", date: "octubre de 1793",
       intro: "Fue la reina, la esposa de Luis XVI. Nació en Austria, que está en guerra con Francia.",
       facts: ["Envió a Austria los planes de guerra de Francia.", "Sus amigos intentaron ayudarla a escapar de la prisión.", "Algunos cargos en su juicio eran mentiras."],
       execute: ["Le dio los planes de guerra de Francia al enemigo. Soldados franceses podrían morir.", "Los realistas seguirán tratando de liberarla."],
-      spare: ["Su esposo ya está muerto.", "Su juicio no fue justo."] },
+      spare: ["Su esposo ya está muerto.", "Su juicio no fue justo."],
+      vocab: [["juicio (trial)", "una reunión en un tribunal para decidir si alguien es culpable"], ["realista (royalist)", "una persona que quiere un rey"]] },
     { name: "Los girondinos", date: "octubre de 1793",
       intro: "Los girondinos eran 21 legisladores que ayudaron a crear la República. Luego perdieron una lucha por el poder contra el grupo de Robespierre.",
       facts: ["Sus partidarios dirigieron revueltas armadas en grandes ciudades este verano, mientras Francia estaba en guerra.", "Son tus principales rivales en el gobierno.", "Nadie ha probado que ayudaron al enemigo."],
       execute: ["Sus partidarios podrían empezar nuevas revueltas y dividir a Francia en plena guerra.", "Sin ellos, nadie podrá oponerse a ti."],
-      spare: ["El pueblo los eligió.", "Si se puede matar a los rivales, ¿quién sigue?"] },
+      spare: ["El pueblo los eligió.", "Si se puede matar a los rivales, ¿quién sigue?"],
+      vocab: [["revuelta (revolt)", "cuando la gente lucha contra su propio gobierno"], ["rival (rival)", "alguien que compite contigo por el poder"]] },
     { name: "Georges Danton", date: "abril de 1794",
       intro: "Danton fue un héroe de la Revolución. Ayudó a convertir a Francia en una república.",
       facts: ["Ahora dice que las ejecuciones deben parar y que las prisiones deben abrirse.", "Sus amigos fueron descubiertos robando dinero del gobierno.", "Muchos legisladores lo siguen. Podría hacer que te arresten."],
       execute: ["Sus amigos robaron dinero del gobierno y él los protegió.", "Si se abren las prisiones, verdaderos traidores podrían quedar libres."],
-      spare: ["Es un héroe de la Revolución.", "Pedir clemencia no es un crimen."] },
+      spare: ["Es un héroe de la Revolución.", "Pedir clemencia no es un crimen."],
+      vocab: [["clemencia (mercy)", "decidir no castigar a alguien"], ["Reinado del Terror (Reign of Terror)", "cuando el gobierno ejecutó a miles de personas para proteger la Revolución"]] },
     { name: "Maximilien Robespierre", date: "julio de 1794",
       intro: "Robespierre es el hombre más poderoso de tu Comité. Dirigió el Reinado del Terror.",
       facts: ["Miles de personas han sido ejecutadas. Cada día mueren más.", "Francia ahora está ganando la guerra. El peligro casi ha desaparecido.", "Dice que hay traidores en el gobierno, pero no dice quiénes son."],
       execute: ["No nombra a los traidores de los que habla. Cualquiera podría ser el próximo.", "Francia está ganando la guerra. El Terror ya no es necesario."],
-      spare: ["Matarlo sin juicio es lo que él les hizo a otros.", "Sus enemigos también ordenaron matanzas. Quieren salvarse a sí mismos."] },
+      spare: ["Matarlo sin juicio es lo que él les hizo a otros.", "Sus enemigos también ordenaron matanzas. Quieren salvarse a sí mismos."],
+      vocab: [["traidor (traitor)", "una persona que traiciona a su país"], ["dictador (dictator)", "una persona con poder total"]] },
   ],
 };
 
@@ -1113,6 +1120,7 @@ function handoutHTML(lang = "en") {
           <div><div class="h-label">${T.reasonsEx}</div>${ul(c.execute)}</div>
           <div><div class="h-label">${T.reasonsSp}</div>${ul(c.spare)}</div>
         </div>
+        <p class="h-vocab"><span class="h-label">${T.vocab}:</span> ${c.vocab.map(([w, d]) => `<b>${w}</b>: ${d}`).join(" &nbsp;·&nbsp; ")}</p>
       </article>`).join("");
   return page1 + `<section class="h-people">${cards}</section>`;
 }
