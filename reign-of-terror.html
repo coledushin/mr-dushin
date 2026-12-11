@@ -992,7 +992,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (b.id === "next") return nextCase();
-  if (b.id === "revote") { S.bars = { ...S.prevBars }; S.results[S.i] = null; S.lastFx = {}; return go("case"); }
+  if (b.id === "revote") { S.bars = { ...S.prevBars }; S.results[S.i] = null; S.lastFx = {}; S.votes = { ex: 0, sp: 0 }; return go("case"); }
   if (b.id === "history") {
     const keep = { ...S.votes };
     S.bars = { ...S.prevBars };
