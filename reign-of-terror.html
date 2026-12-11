@@ -433,7 +433,7 @@ const CASES = [
   vocab: [["royalist", "a person who wants a king"], ["treason", "betraying your own country"]],
   ex: { fx: { danger: +10, fear: +5 }, say: "Kings all over Europe are furious that France killed a king. But the crowds in Paris cheer." },
   sp: { fx: { danger: +50 }, say: "Royalists gather around the living king, and enemy armies march to put him back on the throne." },
-  news: { text: "Britain, Spain and the Netherlands join the war against France. Peasants in western France rebel.", fx: { danger: +15 } },
+  news: { text: "Britain, Spain and the Netherlands join the war against France. Peasants in western France rebel. In April, lawmakers create the Committee of Public Safety to run the war, and you join it.", fx: { danger: +15 } },
   real: "Louis XVI was executed by guillotine on January 21, 1793. Soon after, Britain, the Netherlands and Spain went to war with France.",
   discuss: "Did Louis XVI have to die for the revolution to live?",
 },
@@ -450,7 +450,7 @@ const CASES = [
   vocab: [["trial", "a meeting in court to decide if someone is guilty"], ["royalist", "a person who wants a king"]],
   ex: { fx: { danger: -10, fear: +5 }, say: "Royalists lose their queen. Their plans to rescue her are over." },
   sp: { fx: { danger: +40 }, say: "Friends help her escape to Austria. Austria sends more soldiers to attack France." },
-  news: { text: "The Law of Suspects lets the Committee arrest anyone who seems disloyal. Prisons fill up.", fx: { fear: +10 } },
+  news: { text: "Since September, the Law of Suspects has let the Committee arrest anyone who seems disloyal. The prisons are now overflowing.", fx: { fear: +10 } },
   real: "Marie Antoinette was executed on October 16, 1793. Historians agree she really did send war plans to Austria.",
   discuss: "Did Marie Antoinette have to die for the revolution to live?",
 },
@@ -458,16 +458,16 @@ const CASES = [
   name: "The Girondins", date: "October 1793", img: "vergniaud", by: "Pierre Vergniaud, a Girondin leader. Portrait drawing, 18th century",
   intro: "The Girondins were 21 lawmakers who helped create the Republic. Then they lost a fight for power to Robespierre’s side.",
   facts: [
-    "Their friends lead armed revolts in big cities while France is at war.",
+    "Their supporters led armed revolts in big cities this summer, while France was at war.",
     "They are your main rivals in the government.",
     "No one has proven they helped the enemy.",
   ],
-  execute: ["The revolts could split France apart in the middle of a war.", "With them gone, no one can stand against you."],
+  execute: ["Their supporters could start new revolts and split France apart in the middle of a war.", "With them gone, no one can stand against you."],
   spare: ["The people elected them.", "If rivals can be killed, who is next?"],
   vocab: [["revolt", "when people fight against their own government"], ["rival", "someone who competes with you for power"]],
   ex: { fx: { danger: -10, fear: +15 }, say: "21 lawmakers die in one day. Other lawmakers are now afraid to disagree with the Committee." },
-  sp: { fx: { danger: +45 }, say: "The Girondins escape to their friends. Big cities like Lyon and Marseille break away from Paris." },
-  news: { text: "France’s new mass army starts winning battles. The rebel cities are crushed.", fx: { danger: -20 } },
+  sp: { fx: { danger: +45 }, say: "The Girondins escape to their supporters. Fresh revolts break out in the south, and cities break away from Paris again." },
+  news: { text: "France’s new mass army starts winning battles. Toulon, the last rebel city, is taken back from the British.", fx: { danger: -20 } },
   real: "The 21 Girondin leaders were executed on October 31, 1793. Vergniaud had warned that the Revolution, like an old god in a myth, would devour its own children.",
   discuss: "Did the Girondins have to die for the revolution to live?",
 },
@@ -585,13 +585,13 @@ const LESSON = {
   launchTitle: "France, 1793",
   launch: [
     "Your country has experienced years of inequality, poverty, and political unrest. Last year, the monarchy was thrown out and a republic was founded. Now, King Louis XVI is on trial. Foreign monarchies whisper of war against France to restore him to power, and some French citizens are rebelling against the new revolutionary government.",
-    "Today, you are the <b>Committee of Public Safety</b>, a small group of leaders handed the power to protect France during this terrible crisis. You are led by <b>Maximilien Robespierre</b>, the Committee’s most powerful member.",
+    "Today, you are lawmakers in the <b>National Convention</b>. First you will judge the King. Then, as the crisis grows, you will form the <b>Committee of Public Safety</b>, a small group handed the power to protect France. Its most powerful member will be <b>Maximilien Robespierre</b>.",
     "In a fiery speech, Robespierre argues that harsh measures are necessary to protect the revolution and its promises of liberty and equality.",
   ],
   launchQ: "Should the revolutionary government have the power to imprison or execute people it believes are enemies of the revolution? Explain.",
   intro: [
     "The people of France have taken power from their king. France is now a <b>republic</b>.",
-    "But enemy armies are attacking, and bread costs too much. <b>You are the Committee of Public Safety.</b> Your job is to keep the Revolution safe.",
+    "But enemy armies are attacking, and bread costs too much. <b>You are lawmakers in the National Convention, and soon the Committee of Public Safety.</b> Your job is to keep the Revolution safe.",
   ],
   execute: "Put the person to death with the <b>guillotine</b>.",
   spare: "Let the person live.",
@@ -728,7 +728,7 @@ function endView() {
       <h1>${fell ? "You Fell with Robespierre" : "You Ended the Terror"}</h1>
       <p class="lede">${fell
         ? "Your Committee stood by Robespierre. The other lawmakers arrested you all, and you went to the guillotine with him. The Terror ended anyway."
-        : "Your Committee joined the lawmakers who turned on Robespierre. The prisons opened and the Reign of Terror ended. Historians call this the Thermidorian Reaction."}</p>
+        : "Your Committee joined the lawmakers who turned on Robespierre. The prisons opened and the Reign of Terror ended. His fall is called the Ninth of Thermidor, after its date on the revolutionary calendar."}</p>
     </header>
     <ol class="judged" aria-label="The people you judged">
       ${CASES.map((c) => `<li><img src="${EMBED[c.img] || `portraits/${c.img}.jpg`}" alt=""><span class="jn">${c.name}</span></li>`).join("")}
@@ -1036,13 +1036,13 @@ const LESSON_ES = {
   launchTitle: "Francia, 1793",
   launch: [
     "Tu país ha vivido años de desigualdad, pobreza y disturbios políticos. El año pasado, la monarquía fue derrocada y se fundó una república. Ahora, el rey Luis XVI está siendo juzgado. Las monarquías extranjeras hablan en secreto de una guerra contra Francia para devolverle el poder, y algunos ciudadanos franceses se están rebelando contra el nuevo gobierno revolucionario.",
-    "Hoy, eres parte del <b>Comité de Salvación Pública</b>, un pequeño grupo de líderes que recibió el poder de proteger a Francia durante esta terrible crisis. Tu líder es <b>Maximilien Robespierre</b>, el miembro más poderoso del Comité.",
+    "Hoy formas parte de la <b>Convención Nacional</b>, la asamblea de legisladores. Primero juzgarás al rey. Luego, a medida que crece la crisis, formarás el <b>Comité de Salvación Pública</b>, un pequeño grupo con el poder de proteger a Francia. Su miembro más poderoso será <b>Maximilien Robespierre</b>.",
     "En un discurso apasionado, Robespierre dice que se necesitan medidas duras para proteger la revolución y sus promesas de libertad e igualdad.",
   ],
   launchQ: "¿Debería el gobierno revolucionario tener el poder de encarcelar o ejecutar a las personas que cree que son enemigas de la revolución? Explica.",
   intro: [
     "El pueblo de Francia le quitó el poder a su rey. Francia ahora es una <b>república</b>.",
-    "Pero ejércitos enemigos están atacando y el pan cuesta demasiado. <b>Eres parte del Comité de Salvación Pública.</b> Tu trabajo es mantener a salvo la Revolución.",
+    "Pero ejércitos enemigos están atacando y el pan cuesta demasiado. <b>Formas parte de la Convención Nacional, y pronto del Comité de Salvación Pública.</b> Tu trabajo es mantener a salvo la Revolución.",
   ],
   execute: "Ejecutar a la persona con la <b>guillotina</b>.",
   spare: "Dejar vivir a la persona.",
@@ -1065,8 +1065,8 @@ const LESSON_ES = {
       spare: ["Su esposo ya está muerto.", "Su juicio no fue justo."] },
     { name: "Los girondinos", date: "octubre de 1793",
       intro: "Los girondinos eran 21 legisladores que ayudaron a crear la República. Luego perdieron una lucha por el poder contra el grupo de Robespierre.",
-      facts: ["Sus amigos dirigen revueltas armadas en grandes ciudades mientras Francia está en guerra.", "Son tus principales rivales en el gobierno.", "Nadie ha probado que ayudaron al enemigo."],
-      execute: ["Las revueltas podrían dividir a Francia en plena guerra.", "Sin ellos, nadie podrá oponerse a ti."],
+      facts: ["Sus partidarios dirigieron revueltas armadas en grandes ciudades este verano, mientras Francia estaba en guerra.", "Son tus principales rivales en el gobierno.", "Nadie ha probado que ayudaron al enemigo."],
+      execute: ["Sus partidarios podrían empezar nuevas revueltas y dividir a Francia en plena guerra.", "Sin ellos, nadie podrá oponerse a ti."],
       spare: ["El pueblo los eligió.", "Si se puede matar a los rivales, ¿quién sigue?"] },
     { name: "Georges Danton", date: "abril de 1794",
       intro: "Danton fue un héroe de la Revolución. Ayudó a convertir a Francia en una república.",
